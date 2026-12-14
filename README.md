@@ -135,6 +135,7 @@ A pattern is used only where there are at least two real variants or a documente
 | [003](docs/adr/003-multi-tenancy-with-postgresql-rls.md) | Multi-tenancy with PostgreSQL RLS | A query bug still cannot return another lab's catalog | The tenant must be set per transaction |
 | [004](docs/adr/004-loinc-content-stays-out-of-git.md) | LOINC content stays out of git | LOINC is licensed; redistribution terms are under review | Reproducing results needs a free LOINC account |
 | [005](docs/adr/005-human-in-the-loop-mapping-policy.md) | A mapping is accepted only by an explicit policy or a person | A wrong code changes how a result is read | More review work until the policy is calibrated |
+| [007](docs/adr/007-release-and-dependency-bots-may-commit.md) | Release and dependency bots may commit | SemVer releases and dependency updates without manual chores | Two bots appear as contributors |
 
 ## Results
 
