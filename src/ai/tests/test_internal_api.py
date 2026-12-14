@@ -71,6 +71,19 @@ def test_app_refuses_a_token_shorter_than_32_characters(monkeypatch: pytest.Monk
     assert short_token not in str(error.value)
 
 
+@pytest.mark.parametrize(
+    "token",
+    ["t" * 32 + " ", " " + "t" * 32, "t" * 16 + " " + "t" * 16, "t" * 32 + "\t", "é" * 32],
+    ids=["trailing space", "leading space", "inner space", "tab", "non-ASCII"],
+)
+def test_settings_refuse_a_token_that_cannot_travel_in_a_header(token: str) -> None:
+    # Servers trim the edges of a header value and .NET's HttpClient refuses non-ASCII: every call would get 401.
+    with pytest.raises(ValidationError) as error:
+        Settings(internal_token=token)
+
+    assert token not in str(error.value)
+
+
 def test_app_takes_the_token_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LOINCFORGE_INTERNAL_TOKEN", VALID_TOKEN)
 

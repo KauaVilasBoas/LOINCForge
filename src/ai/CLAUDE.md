@@ -36,8 +36,9 @@ Secrets are `SecretStr`.
 - Type hints on every public function (Ruff `ANN` checks it).
 - Every route sits behind `InternalTokenMiddleware`: no `X-LoincForge-Internal-Token`, no access, unknown paths
   included (401, never 404). Never add a route or mount that skips it, and keep OpenAPI and the docs off.
-- `create_app()` raises without `LOINCFORGE_INTERNAL_TOKEN` of 32 characters or more. Settings errors hide their
-  input, so a token never reaches a log; keep `hide_input_in_errors`.
+- `create_app()` raises without `LOINCFORGE_INTERNAL_TOKEN` of 32 or more visible ASCII characters (`!` to `~`, no
+  spaces: they would not survive a header). Settings errors hide their input, so a token never reaches a log; keep
+  `hide_input_in_errors`.
 - Tests never read `src/ai/.env`: an autouse fixture turns `env_file` off, and a test that needs a dotenv file
   writes one in `tmp_path` and passes `_env_file`.
 

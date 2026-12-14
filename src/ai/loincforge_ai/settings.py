@@ -21,8 +21,10 @@ class Settings(BaseSettings):
 
     @field_validator("internal_token")
     @classmethod
-    def _token_is_long_enough(cls, token: SecretStr) -> SecretStr:
-        # SecretStr takes no length constraint, so the minimum is checked here.
-        if len(token.get_secret_value()) < MIN_INTERNAL_TOKEN_LENGTH:
-            raise ValueError(f"must be at least {MIN_INTERNAL_TOKEN_LENGTH} characters")
+    def _token_fits_a_header(cls, token: SecretStr) -> SecretStr:
+        # SecretStr takes no constraints, so they are checked here. Only visible ASCII (! to ~) survives a header:
+        # servers trim spaces at the edges and .NET's HttpClient refuses non-ASCII values.
+        value = token.get_secret_value()
+        if len(value) < MIN_INTERNAL_TOKEN_LENGTH or not all("!" <= char <= "~" for char in value):
+            raise ValueError(f"must be {MIN_INTERNAL_TOKEN_LENGTH} or more visible ASCII characters, no spaces")
         return token
