@@ -77,9 +77,10 @@ Yes, under conditions. Only the LOINC content stays under the LOINC license, not
     kept with their own notice (§10), every row with its code and an official display name (§10).
 - **Top 2000+.** The Top 2000+ lab observations are a subset like any other. The Universal Lab Order Codes value set
   is a Group 3 file, so its field contents may not be changed (§2).
-- **MIT does not cover it.** MIT cannot relicense LOINC content, so the files that hold it must say so. The
-  `EXTERNAL_COPYRIGHT_NOTICE` comes from the [HL7 code system page](https://terminology.hl7.org/6.3.0/CodeSystem-v3-loinc.html),
-  which flags third-party content the same way.
+- **MIT does not cover it.** MIT cannot relicense LOINC content, so the files that hold it must say so.
+- **HL7 reads it the same way.** HL7's LOINC code system page points to the LOINC license for implementers' license
+  obligations and to the `EXTERNAL_COPYRIGHT_NOTICE` field for third-party content
+  ([HL7 Terminology](https://terminology.hl7.org/6.3.0/CodeSystem-v3-loinc.html)).
 
 ### 2. May synthetic variants of LOINC names, paired with their codes, be published as a machine-learning dataset?
 
@@ -88,8 +89,9 @@ Not settled. Our reading leans toward yes, but the license does not answer it di
 - **In favor:**
   - §2 allows new fields attached to existing LOINC records, and a local-style name next to a LOINC code is such a
     field.
-  - §10 names test compendiums and data dictionaries as allowed products. Labs already publish local-name-to-LOINC
-    maps under the LOINC terms, for example [Labcorp](https://www.labcorp.com/test-menu/resources/labcorp-loinc-map).
+  - §10 names test compendiums and data dictionaries as allowed products. Labs already share local-name-to-LOINC
+    maps under the LOINC terms. For example, [Labcorp](https://www.labcorp.com/test-menu/resources/labcorp-loinc-map)
+    offers its map to clients on request, with the LOINC notice.
 - **Against:**
   - §12 grants no right to create derivative works except translations.
   - Variants made by abbreviating, reordering or misspelling LOINC names could be read as derivative works of the
@@ -118,7 +120,7 @@ Not settled. Our reading leans toward yes, but the license does not answer it di
   - In 2020 the required notice carried a year range ("© 1995-2020"), and LOINC told the FHIR community that the range
     was mandatory, so implementers changed it every year
     ([FHIR chat, 2020-08-13 and 2020-09-05](https://chat-archive.fhir.org/stream/179252-IG-creation/topic/LOINC.20license.20agreement.html);
-    [LIVD IG license analysis](https://hl7.org/fhir/uv/livd/2024Jan/qa-hta.html)).
+    [LIVD IG license analysis, a draft that says it may still change](https://hl7.org/fhir/uv/livd/2024Jan/qa-hta.html)).
   - The §10 notice in the current license has no year ([license](https://loinc.org/kb/license)), so it stays fixed
     until the license changes.
   - What changes is the version: LOINC is released in February and August, and monthly from 2027
@@ -131,13 +133,15 @@ Not settled. Our reading leans toward yes, but the license does not answer it di
   - the trademark and copyright text from the license, as a footnote at the end of each document;
   - no LOINC logo, which is reserved and kept from use with other companies' software
     ([brand guidelines](https://loinc.org/brand)).
-- **The project name has no permission yet.**
+- **The project name is not among the uses the guidelines describe.**
   - The guidelines count the LOINC name itself as a LOINC mark, and any use they do not describe needs Regenstrief's
     approval, requested with a visual mockup ([brand guidelines](https://loinc.org/brand)).
   - §13 grants no trademark rights ([license](https://loinc.org/kb/license)). LOINC® is a registered US trademark of
-    Regenstrief ([USPTO record via Justia](https://trademarks.justia.com/752/64/loinc-75264579.html)).
-  - A product name that contains "LOINC" is not among the uses the guidelines describe.
-  - **Unverified:** whether Regenstrief would approve "LOINCForge" or ask for a different name.
+    Regenstrief ([license](https://loinc.org/kb/license), [brand guidelines](https://loinc.org/brand),
+    [USPTO record via Justia](https://trademarks.justia.com/752/64/loinc-75264579.html)).
+  - A product name that contains "LOINC" is not among those uses.
+- **Decision:** the name "LOINCForge" is kept by the maintainer's decision, aware of the brand guidelines. No
+  permission was requested. The README states that the project is independent and not endorsed by Regenstrief.
 
 ### 5. The pt-BR linguistic variant
 
@@ -160,8 +164,9 @@ Not settled. Our reading leans toward yes, but the license does not answer it di
   ([CDC LIVD](https://www.cdc.gov/laboratory-systems/php/livd-test-codemapping/index.html)).
 - **Terms:** the CDC page gives no license or terms of use for the files, only a disclaimer.
 - **The LOINC part:** the LOINC codes and names inside the files remain LOINC content. Copying them follows §10: the
-  notice, and each code with its display name. The HL7 LIVD guide carries the LOINC notice and found no license
-  problem ([LIVD IG license analysis](https://hl7.org/fhir/uv/livd/2024Jan/qa-hta.html)).
+  notice, and each code with its display name. The HL7 LIVD guide carries the LOINC notice, and its license analysis
+  found no problem with LOINC. That analysis is a draft that says it may still change
+  ([LIVD IG license analysis](https://hl7.org/fhir/uv/livd/2024Jan/qa-hta.html)).
 - **Unverified:** the terms inside each file and on each manufacturer's site. Downloading the spreadsheets was outside
   this reading. Until those terms are read, LIVD files are treated as not redistributable: issue #15 keeps them in
   `evals/**/private/` with a download script.
@@ -193,7 +198,6 @@ That removes ADR 004's concern that the site blocks automated clients. Each opti
 ## Still unverified
 
 - Whether Regenstrief treats synthetic name variants paired with codes as derivative works under §12 (answer 2).
-- Whether Regenstrief approves the name "LOINCForge" (answer 4).
 - The terms of each LIVD file and manufacturer (answer 6).
 - The pt-BR read-me inside the download (answer 5).
 
@@ -219,7 +223,7 @@ That removes ADR 004's concern that the site blocks automated clients. Each opti
     - an extraction script that runs on a local release;
     - the notice and the license file in the subset folder;
     - excluded third-party rows, recorded version, unchanged fields.
-  - `chore`: Kauã emails `loinc@loinc.org` about the synthetic dataset (answer 2) and the project name (answer 4).
+  - `chore`: Kauã emails `loinc@loinc.org` about the synthetic dataset (answer 2).
     The issue stays `status: blocked` until Regenstrief replies, and its result goes into this file.
 - **Criteria to add to existing issues:**
   - #13 (loader): load `EXTERNAL_COPYRIGHT_NOTICE` and the term status, and record the LOINC version.
