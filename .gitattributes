@@ -1,0 +1,16 @@
+# Normalize text to LF in the repository. Shell scripts, hooks and workflows run on Linux in CI and inside
+# containers, where a CRLF checkout breaks them.
+* text=auto
+*.sh text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.woff2 binary

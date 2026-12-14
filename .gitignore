@@ -1,0 +1,138 @@
+# =====================================================================
+# LOINCForge: public repository. Nothing secret is ever committed.
+# Local secrets live in .env / dotnet user-secrets; CI uses GitHub Secrets.
+# LOINC release files are licensed: they stay on the machine (terminology/loinc/).
+# =====================================================================
+
+# ---------- Secrets & credentials ----------
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+secrets.json
+secrets.*.json
+appsettings.*.local.json
+appsettings.Local.json
+*.local.json
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.gpg
+credentials.json
+service-account*.json
+.netrc
+.npmrc
+.pypirc
+
+# ---------- .NET ----------
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+.vs/
+*.nupkg
+*.snupkg
+coverage*.json
+coverage*.xml
+*.coverage
+*.coveragexml
+BenchmarkDotNet.Artifacts/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------- Node / Web ----------
+node_modules/
+.pnpm-store/
+.vite/
+.turbo/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Infra (Terraform / Docker) ----------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+docker-compose.override.yml
+deploy/.data/
+
+# ---------- Licensed terminology, data and models ----------
+# LOINC files are downloaded with your own LOINC account (terminology/CLAUDE.md, ADR 004).
+terminology/loinc/
+uploads/
+.data/
+# Trained model weights live in the root /models folder; source folders named "models" stay tracked.
+/models/
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+evals/**/private/
+
+# ---------- Logs ----------
+*.log
+logs/
+
+# ---------- IDEs & OS ----------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Local AI tooling ----------
+# Skills stay on the machine; agents (.claude/agents/) are versioned.
+.claude/skills/
+.claude/settings.local.json
+CLAUDE.local.md
+.superpowers/
+
+# ---------- Private planning ----------
+# Product scope, plans and prompts that are not public (.local/ESCOPO.md).
+.local/
