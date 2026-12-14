@@ -156,16 +156,20 @@ public sealed class DispatcherTests
     }
 
     [Fact]
-    public async Task Adding_the_dispatcher_twice_registers_each_behavior_and_validator_once()
+    public void Adding_the_dispatcher_twice_adds_no_registration_twice()
     {
-        var (dispatcher, _) = Build(services =>
-            services.AddDispatcher(typeof(DispatcherTests).Assembly)
-        );
+        var assembly = typeof(DispatcherTests).Assembly;
+        var once = new ServiceCollection().AddDispatcher(assembly);
+        var twice = new ServiceCollection().AddDispatcher(assembly).AddDispatcher(assembly);
 
-        var result = await dispatcher.SendAsync(new Rename(""), Ct);
-
-        Assert.Equal(["Name is required."], result.Error.FieldErrors!["Name"]);
+        // Compared by registration, not by dispatch: the validation behavior short-circuits the
+        // pipeline, so a duplicated behavior would not show in a dispatch result.
+        Assert.Equal(Registrations(once), Registrations(twice));
     }
+
+    private static IEnumerable<(Type Service, Type? Implementation)> Registrations(
+        IServiceCollection services
+    ) => services.Select(descriptor => (descriptor.ServiceType, descriptor.ImplementationType));
 
     [Fact]
     public async Task A_request_that_is_a_command_with_and_without_a_value_dispatches_both_ways()
