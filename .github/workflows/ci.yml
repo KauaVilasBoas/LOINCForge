@@ -39,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # Every commit is authored by Kauã with no co-author, session trailer or tool footer (root CLAUDE.md).
+      # Every commit is authored by Kauã or a bot ADR 007 allows, with no co-author, session trailer or tool footer.
       - name: Commits credit only the author
         env:
           EVENT: ${{ github.event_name }}
