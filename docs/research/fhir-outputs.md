@@ -94,8 +94,8 @@ need the LIVD bundle profile for our own export; we read LIVD bundles only as in
   diagnosis), an `Observation` (the result) and a `Specimen` ([RNDS guide, computational model](https://rnds-guia.saude.gov.br/docs/rel/mc-rel/),
   sections "Bundle"). There is no `DiagnosticReport`.
 - Published profiles: `BRResultadoExameLaboratorial` and `BRDiagnosticoLaboratorioClinico` in versions 2.0 and 3.2.1,
-  plus `BRAmostraBiologica` 1.0; the guide is a CI build dated 2022-12-14 and lists no 4.x profile
-  ([RNDS FHIR artifacts](https://rnds-fhir.saude.gov.br/artifacts.html)).
+  plus `BRAmostraBiologica` 1.0, and no 4.x profile. The page header reads "1.0.0 - CI Build 076" and its footer
+  "Generated 2022-12-14" ([RNDS FHIR artifacts](https://rnds-fhir.saude.gov.br/artifacts.html)).
 - The result `Observation` (3.2.1): the exam `code` is 1..1 with a required binding to the RNDS value set of exam
   names, which draws on an RNDS LOINC code system (`BRNomeExameLOINC`, Portuguese displays written by RNDS); a value
   as `Quantity` or as a coded qualitative result; `method` 1..1, mostly free text; `referenceRange.text` 1..1; a
@@ -112,7 +112,7 @@ need the LIVD bundle profile for our own export; we read LIVD bundles only as in
 ### What is changing
 
 - LOINC is the national standard for coding lab exams since Portaria GM/MS nº 2.073 of 31 August 2011 (annex,
-  chapter II, item 4.7), which also names HL7 for exam requests and results
+  chapter II, item 4.7); item 4.2 of the same chapter names HL7 for exam requests and results
   ([Portaria 2.073/2011](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2011/prt2073_31_08_2011.html)).
 - A Ministry of Health cooperation agreement with ABRAMED (October 2024 to October 2025) set two goals: translate to
   LOINC the exams of the 41 compulsorily notifiable diseases, and revise the REL model to cover the most frequent lab
@@ -237,7 +237,7 @@ folder:
 ## Not verified
 
 - What REL v4 makes mandatory, and whether its exam binding will still be an RNDS LOINC subset: the profile is not
-  published on the RNDS artifacts page, and the guide there is a 2022 CI build.
+  published on the RNDS artifacts page, whose guide reads "1.0.0 - CI Build 076", generated 2022-12-14.
 - Whether the RNDS 3.2.1 `Observation` requires UCUM: the computational model example sends a unit with no system.
 - Part of the RNDS 3.2.1 `Observation` cardinalities above (`method`, `referenceRange`, `performer`) comes from the
   end of a long profile page that was read through a summary, not line by line.
