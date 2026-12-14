@@ -105,8 +105,8 @@ human review queue, and accuracy measured before and after fine-tuning. Multi-te
 
 ## Agents
 
-Project subagents in `.claude/agents/`. Reviewers are read-only and have no shell: pass them the diff text, the path
-of a saved patch, or the changed files with `base..head`, plus the worktree path.
+Project subagents in `.claude/agents/`. Reviewers are read-only and have no shell: pass them the diff text or the path
+of a saved patch (`git diff base..head > file`), with `git diff --name-status base..head`, plus the worktree path.
 
 | Agent | Use when | Tools |
 |---|---|---|
