@@ -84,8 +84,9 @@ Yes, under conditions. Only the LOINC content stays under the LOINC license, not
 
 ### 2. May synthetic variants of LOINC names, paired with their codes, be published as a machine-learning dataset?
 
-Not settled. Our reading leans toward yes, but the license does not answer it directly. Decision: the dataset is
-kept local until Regenstrief answers ([ADR 006](../adr/006-loinc-out-of-git-ci-downloads-pinned-release.md)).
+Not settled. Our reading leans toward yes, but the license does not answer it directly. Decision: the dataset stays
+local; the question to Regenstrief has not been sent yet
+([ADR 006](../adr/006-loinc-out-of-git-ci-downloads-pinned-release.md)).
 
 - **In favor:**
   - §2 allows new fields attached to existing LOINC records, and a local-style name next to a LOINC code is such a
@@ -216,17 +217,17 @@ That removes ADR 004's concern that the site blocks automated clients. Each opti
     yearly edit.
   - Every place that shows LOINC content keeps the code and an official display name together (§10): datasets, the
     review app, FHIR exports.
-- **Proposed follow-up issues** (the orchestrator creates them with Kauã's approval):
-  - `ci(evals)`: download the pinned LOINC release in CI through the Download API:
-    - cached by version;
-    - the credentials in a GitHub Actions secret;
-    - the eval jobs skip on fork pull requests.
-  - `docs(research)`: record Regenstrief's answer on the synthetic dataset. It stays `status: blocked` until
-    Regenstrief replies to Kauã's question.
-- **Criteria to add to existing issues:**
+- **Follow-up issue:** #43, `ci(evals)`, downloads the pinned LOINC release in CI through the Download API:
+  - cached by version;
+  - the credentials in a GitHub Actions secret;
+  - the eval jobs skip on fork pull requests.
+- **The synthetic dataset:** it stays local, and the question to Regenstrief has not been sent yet. An issue to record
+  the answer opens only when the question is sent.
+- **Criteria added to existing issues, as comments:**
   - #13 (loader): load `EXTERNAL_COPYRIGHT_NOTICE` and the term status, and record the LOINC version.
   - #14 (synthetic dataset): each row keeps the code, an official display name and the status; the dataset card
-    carries the §10 notice; the dataset stays under `private/` until Regenstrief answers.
+    carries the §10 notice; the dataset stays under `private/`, because the question to Regenstrief has not been
+    sent yet.
   - #15 (LIVD eval set): read each file's terms before committing it.
   - #17 and #27 (evals in CI): get the release through the CI data step of ADR 006.
   - #28 and #29 (FHIR export): put the LOINC notice, and any third-party notices, in `copyright`.
