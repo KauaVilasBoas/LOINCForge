@@ -198,8 +198,8 @@ loincforge/
   root and one per folder, loaded only when that folder is touched, and hooks that block secret-looking content,
   secret-file reads, pushes to `main`, skipped git hooks and destructive commands. Parallel sessions each own one
   folder and one CI workflow file. Project agents in [`.claude/agents/`](.claude/agents/) implement the .NET core
-  and the AI service test first, and two read-only reviewers check every change against the architecture rules and
-  tenant isolation.
+  and the AI service test first, and two read-only reviewers check changes against the architecture rules and tenant
+  isolation.
 
 ## Licensing and trademarks
 
