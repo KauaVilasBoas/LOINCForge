@@ -3,7 +3,9 @@
 Business logic and the only public entry point: tenants, catalogs, mapping, review, FHIR export. Area label:
 `area: core`.
 
-Status: empty. The Phase 0 issue "chore(core): .NET 10 solution skeleton" scaffolds it; update this file in that PR.
+Status: skeleton. BuildingBlocks (dispatcher, `Result`), empty Domain, Application, Infrastructure and Api projects,
+unit and architecture tests. Migrations, AppHost, ServiceDefaults and integration tests come with the local
+environment issue.
 
 ## Target layout
 
@@ -20,6 +22,16 @@ Solution `LoincForge.slnx` at the repo root; shared settings in the root `Direct
 - `LoincForge.Api`: composition root (endpoints, auth, gateway to the AI service, SignalR).
 - `LoincForge.AppHost` and `LoincForge.ServiceDefaults`: .NET Aspire.
 - `tests/`: unit, integration (Testcontainers), architecture (NetArchTest).
+
+## Dispatcher
+
+- A request is an `ICommand`, `ICommand<T>` or `IQuery<T>` with one `ICommandHandler` or `IQueryHandler`; send it
+  through `IDispatcher`. `AddDispatcher(assemblies)` registers every handler and `IValidator<T>` it finds.
+- Pipeline behaviors (`IPipelineBehavior<TRequest, TResult>`, Decorator) run in registration order: logging, then
+  validation, then any behavior registered after `AddDispatcher`. Logging writes the request type name, never the
+  request.
+- `IValidator<T>` checks the request's shape (required fields, lengths, formats) and returns `FieldError`s; a failure
+  becomes `Error.Validation` and the handler never runs. Business invariants stay in the aggregate.
 
 ## Bounded contexts
 
@@ -54,4 +66,9 @@ Solution `LoincForge.slnx` at the repo root; shared settings in the root `Direct
 
 ## Commands
 
-None yet: the skeleton issue adds `dotnet build`, `dotnet test` and the CSharpier check here.
+From the repo root (CI: `.github/workflows/ci-core.yml`):
+
+- `dotnet build` · `dotnet test` (xUnit v3 on Microsoft.Testing.Platform, set in `global.json`)
+- `dotnet test --project src/core/tests/LoincForge.ArchitectureTests`: the layer rules only
+- `dotnet tool restore`, then `dotnet csharpier check .` (or `format .`)
+- Packages: versions only in `Directory.Packages.props`; a project's `PackageReference` has no `Version`.
