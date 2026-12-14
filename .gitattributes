@@ -9,6 +9,12 @@
 *.yaml text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+# CSharpier formats .NET sources with LF; a CRLF checkout fails `dotnet csharpier check`.
+*.cs text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.targets text eol=lf
+*.slnx text eol=lf
 *.png binary
 *.jpg binary
 *.gif binary
