@@ -3,7 +3,8 @@
 Synthetic lab catalogs (CSV, XLSX) and instrument messages (HL7 v2.5.1, ASTM E1394) for demos, adapter tests and
 fixtures. Area label: `area: integration`.
 
-Status: empty. The research issue on instrument interfaces defines the message examples; catalog issues add
+Status: `instruments/` holds one synthetic result message per protocol (ASTM E1394, HL7 v2.5.1 IHE LAW `OUL^R22`,
+HL7 v2.5.1 `ORU^R01`), added by #3 and described in `docs/research/instrument-interfaces.md`. Catalog issues add
 catalogs.
 
 ## Rules
