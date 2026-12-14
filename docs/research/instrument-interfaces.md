@@ -290,7 +290,8 @@ proprietary non-ASTM text format) is a new Strategy.
 ## 7. Synthetic samples
 
 `samples/instruments/` holds one small synthetic message per protocol, each with a sibling `.md` that labels every
-field it uses. The vendor, devices, lab and patient are fictional; no LOINC code appears while #1 is open (ADR 004).
+field it uses. The vendor, devices, lab and patient are fictional, and no LOINC content appears: it stays out of git
+(ADR 006, which superseded ADR 004).
 
 | File | Protocol | Shows |
 |---|---|---|

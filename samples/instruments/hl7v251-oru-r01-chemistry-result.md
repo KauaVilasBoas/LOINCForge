@@ -48,5 +48,5 @@ Segments end with CR (0x0D). This file uses LF; readers accept CR, LF and CRLF. 
 
 ## Why no LOINC code here
 
-LOINC content in this public repository waits for the licensing research (#1, ADR 004). The sample also shows the
-common case the product targets: a result that leaves the LIS with only a local code.
+LOINC content stays out of git (ADR 006, which superseded ADR 004 after the licensing research in #1). The sample
+also shows the common case the product targets: a result that leaves the LIS with only a local code.
