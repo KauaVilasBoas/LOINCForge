@@ -51,5 +51,5 @@ Output, most severe first, one line per finding:
 consequence — expected fix`
 
 P0 blocks the merge, P1 is fixed before the push, P2 is an adjustment. Keep confirmed findings apart from
-hypotheses (for example, a file you could not see). Then list what you checked and found no problem in. End with one
-verdict: approved, approved with adjustments, or rejected.
+hypotheses (for example, a file you could not see). Then list what you checked and found no problem in. End with the
+verdict the findings set: any P0 → rejected; only P1 or P2 → approved with adjustments; none → approved.

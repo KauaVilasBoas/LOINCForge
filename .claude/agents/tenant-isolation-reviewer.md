@@ -46,4 +46,5 @@ Output, most severe first, one line per finding:
 
 P0 blocks the merge, P1 is fixed before the push, P2 is an adjustment. Keep confirmed issues apart from hypotheses.
 With no findings, write "No isolation issue found in <scope>" and list what you checked: no findings is not proof of
-isolation. End with one verdict: approved, approved with adjustments, or rejected.
+isolation. End with the verdict the findings set: any P0 → rejected; only P1 or P2 → approved with adjustments;
+none → approved.
