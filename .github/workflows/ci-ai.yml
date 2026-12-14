@@ -1,0 +1,48 @@
+name: CI AI
+
+# The Python AI service (src/ai). Runs only when the service or this workflow changes.
+on:
+  pull_request:
+    paths:
+      - "src/ai/**"
+      - ".github/workflows/ci-ai.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/ai/**"
+      - ".github/workflows/ci-ai.yml"
+
+permissions:
+  contents: read
+
+# One run per ref: a new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ai:
+    name: AI service
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/ai
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: src/ai
+          # The uv that wrote uv.lock, so a new uv release never changes a run by itself. Bump it on purpose.
+          version: "0.11.23"
+          # The floor in requires-python, so code that needs a newer Python fails here.
+          python-version: "3.12"
+      - name: Sync
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check
+      - name: Format check
+        run: uv run ruff format --check
+      - name: Test
+        run: uv run pytest

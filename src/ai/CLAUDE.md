@@ -3,14 +3,16 @@
 Normalization, LOINC candidate retrieval, re-ranking, confidence calibration, training, evals and the LOINC loader
 job. Never public: only the core calls it, with an internal token. Area label: `area: ai`.
 
-Status: empty. The Phase 0 issue "chore(ai): Python service skeleton" scaffolds it; update this file in that PR.
+Status: skeleton. `api/` and `settings.py` exist; the other folders below arrive with their issues.
 
-## Target layout
+## Layout
 
-uv project (`pyproject.toml`, `uv.lock`), package `loincforge_ai/`, tests in `tests/`, settings with the env prefix
-`LOINCFORGE_` (pydantic-settings, `SecretStr` for secrets).
+uv project (`pyproject.toml`, `uv.lock`; a virtual project, so pytest imports the package from this folder), package
+`loincforge_ai/`, tests in `tests/`. Settings (`settings.py`) come from `LOINCFORGE_*` environment variables, then
+`src/ai/.env` (git-ignored; copy `.env.example`), found from any working directory; unknown keys in it are ignored.
+Secrets are `SecretStr`.
 
-- `api/`: FastAPI app factory, internal-token middleware, `/health`, `/suggest`.
+- `api/`: FastAPI app factory (`create_app`), `InternalTokenMiddleware`, `/health`; `/suggest` later.
 - `normalization/`: abbreviations (pt-BR and English), accents, casing, units.
 - `retrieval/`: full-text and vector search over schema `terminology`, Reciprocal Rank Fusion.
 - `matching/`: matcher strategies the evals compare (lexical, ready-made embedding, fine-tuned embedding; LLM later).
@@ -31,9 +33,19 @@ uv project (`pyproject.toml`, `uv.lock`), package `loincforge_ai/`, tests in `te
 - Lab test names are untrusted input: pass them as parameters, never interpolate them into SQL or prompts.
 - Logs carry ids, counts and times, never a tenant's catalog text.
 - Tests never call a paid API and never need the LOINC files: use fixtures from `samples/` or generated terms.
-- Type hints on every public function.
+- Type hints on every public function (Ruff `ANN` checks it).
+- Every route sits behind `InternalTokenMiddleware`: no `X-LoincForge-Internal-Token`, no access, unknown paths
+  included (401, never 404). Never add a route or mount that skips it, and keep OpenAPI and the docs off.
+- `create_app()` raises without `LOINCFORGE_INTERNAL_TOKEN` of 32 or more visible ASCII characters (`!` to `~`, no
+  spaces: they would not survive a header). Settings errors hide their input, so a token never reaches a log; keep
+  `hide_input_in_errors`.
+- Tests never read `src/ai/.env`: an autouse fixture turns `env_file` off, and a test that needs a dotenv file
+  writes one in `tmp_path` and passes `_env_file`.
 
 ## Commands
 
-None yet: the skeleton issue adds `uv sync`, `uv run pytest`, `uv run ruff check` and `uv run ruff format --check`
-here.
+Run from `src/ai/` (CI: `.github/workflows/ci-ai.yml`, Python 3.12).
+
+- `uv sync`: create `.venv` with the dev tools; the `format-on-edit` hook then formats edited `.py` files.
+- `uv run pytest`: tests.
+- `uv run ruff check` and `uv run ruff format --check`: lint and format (`uv run ruff format` fixes).
