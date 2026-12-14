@@ -18,8 +18,8 @@ Before editing:
 While working:
 
 - Test first: write the failing test, run it, keep its output for the report, then write the code.
-- Stay inside `src/core` and the root build files (`LoincForge.slnx`, `Directory.*.props`, `global.json`) unless the
-  brief names other paths.
+- Stay inside `src/core`, the root build files (`LoincForge.slnx`, `Directory.*.props`, `global.json`,
+  `.config/dotnet-tools.json`) and `.github/workflows/ci-core.yml` unless the brief names other paths.
 - Schema `core` only; read `terminology`; never touch `ai`. AI results arrive as queue events.
 - A tenant-owned table gets its RLS policy and isolation test as `src/core/CLAUDE.md` says; the tenant comes only from
   the validated JWT.

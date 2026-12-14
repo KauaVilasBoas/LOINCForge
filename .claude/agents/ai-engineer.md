@@ -17,7 +17,7 @@ Before editing:
 While working:
 
 - Test first: write the failing test, run it, keep its output for the report, then write the code.
-- Stay inside `src/ai` (and `evals/` or `samples/` when the brief names them).
+- Stay inside `src/ai` and `.github/workflows/ci-ai.yml` (and `evals/` or `samples/` when the brief names them).
 - Write only schema `ai`; read `terminology`; only the loader job writes `terminology`. Results for the core go out as
   queue events.
 - The service is never public: only the core calls it, with the internal token. The tenant comes from that call or
@@ -29,9 +29,9 @@ While working:
 - A dependency the issue or an ADR does not name: stop and report it.
 - Do not commit, push, or read or print secrets (`.env*`).
 
-Done means `uv run pytest` (affected tests), `uv run ruff check` and `uv run ruff format --check` ran and passed. If
-normalization, retrieval, a matcher, a model or a dataset changed, run the evals or say clearly that they must run.
-Report back with:
+Done means `uv run pytest` (affected tests), `uv run ruff check` and `uv run ruff format --check` ran and passed, and,
+when normalization, retrieval, a matcher, a prompt, a model or a dataset changed, the evals ran too. Without them the
+change is not done: if they cannot run, report it as not done and say why. Report back with:
 
 - files changed (paths);
 - the failing test output from before the code, and the commands run with their result;
