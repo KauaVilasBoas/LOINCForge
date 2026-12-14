@@ -6,8 +6,13 @@ namespace LoincForge.BuildingBlocks.Cqrs;
 
 internal sealed class Dispatcher(IServiceProvider services) : IDispatcher
 {
-    /// <summary>One wrapper per request type, built by reflection on the first dispatch.</summary>
-    private static readonly ConcurrentDictionary<Type, object> Wrappers = new();
+    /// <summary>
+    /// One wrapper per request type and result type, built by reflection on the first dispatch. The
+    /// result type is part of the key because one request type can be sent as more than one kind of
+    /// request, such as an <see cref="ICommand"/> and an <see cref="ICommand{TValue}"/>.
+    /// </summary>
+    private static readonly ConcurrentDictionary<(Type Request, Type Result), object> Wrappers =
+        new();
 
     public Task<Result> SendAsync(ICommand command, CancellationToken cancellationToken) =>
         DispatchAsync(command, cancellationToken);
@@ -33,12 +38,9 @@ internal sealed class Dispatcher(IServiceProvider services) : IDispatcher
         // knows its concrete type, so it can resolve the typed handler and behaviors.
         var wrapper =
             (RequestHandlerWrapper<TResult>)
-                Wrappers.GetOrAdd(request.GetType(), static requestType =>
+                Wrappers.GetOrAdd((request.GetType(), typeof(TResult)), static key =>
                     Activator.CreateInstance(
-                        typeof(RequestHandlerWrapper<,>).MakeGenericType(
-                            requestType,
-                            typeof(TResult)
-                        )
+                        typeof(RequestHandlerWrapper<,>).MakeGenericType(key.Request, key.Result)
                     )!
                 );
 

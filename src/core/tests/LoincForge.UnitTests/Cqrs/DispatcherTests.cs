@@ -141,6 +141,44 @@ public sealed class DispatcherTests
         Assert.Equal(cancellation.Token, result.Value);
     }
 
+    [Fact]
+    public void A_second_handler_for_the_same_request_fails_at_registration()
+    {
+        var services = new ServiceCollection().AddScoped<IRequestHandler<Ping, Result>>(
+            _ => new PingHandler(new Calls())
+        );
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            services.AddDispatcher(typeof(DispatcherTests).Assembly)
+        );
+
+        Assert.Contains(typeof(Ping).FullName!, exception.Message);
+    }
+
+    [Fact]
+    public async Task Adding_the_dispatcher_twice_registers_each_behavior_and_validator_once()
+    {
+        var (dispatcher, _) = Build(services =>
+            services.AddDispatcher(typeof(DispatcherTests).Assembly)
+        );
+
+        var result = await dispatcher.SendAsync(new Rename(""), Ct);
+
+        Assert.Equal(["Name is required."], result.Error.FieldErrors!["Name"]);
+    }
+
+    [Fact]
+    public async Task A_request_that_is_a_command_with_and_without_a_value_dispatches_both_ways()
+    {
+        var (dispatcher, _) = Build();
+
+        var withoutValue = await dispatcher.SendAsync((ICommand)new CountAndPing(), Ct);
+        var withValue = await dispatcher.SendAsync<int>(new CountAndPing(), Ct);
+
+        Assert.True(withoutValue.IsSuccess);
+        Assert.Equal(1, withValue.Value);
+    }
+
     private static (IDispatcher Dispatcher, Calls Calls) Build(
         Action<IServiceCollection>? configure = null
     )
@@ -231,6 +269,23 @@ public sealed class DispatcherTests
     }
 
     private sealed record Unhandled : ICommand;
+
+    private sealed record CountAndPing : ICommand, ICommand<int>;
+
+    private sealed class CountAndPingHandler
+        : ICommandHandler<CountAndPing>,
+            ICommandHandler<CountAndPing, int>
+    {
+        Task<Result> IRequestHandler<CountAndPing, Result>.HandleAsync(
+            CountAndPing request,
+            CancellationToken cancellationToken
+        ) => Task.FromResult(Result.Success());
+
+        Task<Result<int>> IRequestHandler<CountAndPing, Result<int>>.HandleAsync(
+            CountAndPing request,
+            CancellationToken cancellationToken
+        ) => Task.FromResult<Result<int>>(1);
+    }
 
     private sealed class Recording(string name, Calls calls) : IPipelineBehavior<Ping, Result>
     {
