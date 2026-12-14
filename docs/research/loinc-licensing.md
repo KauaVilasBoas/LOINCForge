@@ -84,7 +84,8 @@ Yes, under conditions. Only the LOINC content stays under the LOINC license, not
 
 ### 2. May synthetic variants of LOINC names, paired with their codes, be published as a machine-learning dataset?
 
-Not settled. Our reading leans toward yes, but the license does not answer it directly, so we ask Regenstrief first.
+Not settled. Our reading leans toward yes, but the license does not answer it directly. Decision: the dataset is
+kept local until Regenstrief answers ([ADR 006](../adr/006-loinc-out-of-git-ci-downloads-pinned-release.md)).
 
 - **In favor:**
   - §2 allows new fields attached to existing LOINC records, and a local-style name next to a LOINC code is such a
@@ -188,12 +189,11 @@ That removes ADR 004's concern that the site blocks automated clients. Each opti
 | (b) Download the pinned release in CI through the Download API | <ul><li>A LOINC account's credentials stored as a GitHub Actions secret, and never printed.</li><li>Pull requests from forks get no secrets, so their eval jobs skip.</li><li>Because of the once-a-day limit, the zip is cached by version. CI downloads only on a cache miss, and the pinned version and SHA-256 in `terminology/manifest.json` decide which release to use.</li><li>Nothing is redistributed: the files exist only on the runner and in the repository's Actions cache.</li></ul> |
 | (c) Fixtures only, evals run locally | <ul><li>No eval runs in CI on real LOINC data. The eval gate (#27) cannot run, so regressions show up only in local runs.</li></ul> |
 
-**Recommendation: (b).**
+**Decision: (b)**, recorded in [ADR 006](../adr/006-loinc-out-of-git-ci-downloads-pinned-release.md).
 
 - It gives CI the real release without putting LOINC content in git.
 - Its costs are one secret and a cache step.
 - (a) is the fallback if the secret or the daily limit becomes a problem.
-- In every option, the synthetic dataset stays private until Regenstrief answers question 2.
 
 ## Still unverified
 
@@ -204,32 +204,30 @@ That removes ADR 004's concern that the site blocks automated clients. Each opti
 ## Implications for LOINCForge
 
 - **Conclusions:**
-  - ADR 004's blocker is resolved: the license allows a subset in git under §3, §9 and §10. Whether to commit one is
-    now a project decision.
+  - ADR 004's blocker is resolved: the license allows a subset in git under §3, §9 and §10. Committing one is a
+    project choice, and the project chose not to.
   - ADR 004 assumed CI cannot download LOINC automatically. The official Download API shows it can, so that
     assumption no longer holds.
-  - Options (a) and (b) both change ADR 004, whose decision is that CI never uses LOINC files. Either one needs a new
-    ADR that supersedes 004. Only (a) also changes the root invariant that keeps LOINC content out of git.
+  - [ADR 006](../adr/006-loinc-out-of-git-ci-downloads-pinned-release.md) supersedes 004:
+    - no LOINC content in git;
+    - CI downloads the pinned release through the Download API, cached by version;
+    - the synthetic dataset stays local until Regenstrief answers.
   - The README uses the §10 notice word for word and keeps LOINC® and the footnote. The notice no longer needs a
     yearly edit.
   - Every place that shows LOINC content keeps the code and an official display name together (§10): datasets, the
     review app, FHIR exports.
 - **Proposed follow-up issues** (the orchestrator creates them with Kauã's approval):
-  - The ADR that supersedes 004 goes in the #1 pull request, with the README decisions table. With option (a), the
-    root `CLAUDE.md` invariant and `terminology/CLAUDE.md` change too.
-  - With option (b): `ci(evals)`, which downloads the pinned release in CI through the Download API, cached by
-    version, with the credentials in a GitHub Actions secret.
-  - With option (a): `chore(terminology)`, a committed lab subset for the CI evals:
-    - an extraction script that runs on a local release;
-    - the notice and the license file in the subset folder;
-    - excluded third-party rows, recorded version, unchanged fields.
-  - `chore`: Kauã emails `loinc@loinc.org` about the synthetic dataset (answer 2).
-    The issue stays `status: blocked` until Regenstrief replies, and its result goes into this file.
+  - `ci(evals)`: download the pinned LOINC release in CI through the Download API:
+    - cached by version;
+    - the credentials in a GitHub Actions secret;
+    - the eval jobs skip on fork pull requests.
+  - `docs(research)`: record Regenstrief's answer on the synthetic dataset. It stays `status: blocked` until
+    Regenstrief replies to Kauã's question.
 - **Criteria to add to existing issues:**
   - #13 (loader): load `EXTERNAL_COPYRIGHT_NOTICE` and the term status, and record the LOINC version.
   - #14 (synthetic dataset): each row keeps the code, an official display name and the status; the dataset card
     carries the §10 notice; the dataset stays under `private/` until Regenstrief answers.
   - #15 (LIVD eval set): read each file's terms before committing it.
-  - #17 and #27 (evals in CI): use the data the new ADR allows.
+  - #17 and #27 (evals in CI): get the release through the CI data step of ADR 006.
   - #28 and #29 (FHIR export): put the LOINC notice, and any third-party notices, in `copyright`.
   - #24, and the public API when it ships: show the notice in the terms of use.
