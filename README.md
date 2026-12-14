@@ -201,9 +201,19 @@ loincforge/
 
 ## Licensing and trademarks
 
-- LOINC® is a registered United States trademark of Regenstrief Institute, Inc. This repository does not
-  redistribute LOINC content: to run LOINCForge, download LOINC with your own free account at loinc.org
-  ([ADR 004](docs/adr/004-loinc-content-stays-out-of-git.md)).
+- LOINCForge works with LOINC content, and wherever this repository or its outputs include it, the LOINC notice
+  applies:
+
+  > This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc.
+  > and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the
+  > license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute,
+  > Inc.
+
+- The LOINC release files are not in this repository: to run LOINCForge, download LOINC with your own free account at
+  loinc.org ([ADR 004](docs/adr/004-loinc-content-stays-out-of-git.md)). LOINC content keeps its own license; the MIT
+  license below does not cover it. What the license allows here is researched in
+  [`docs/research/loinc-licensing.md`](docs/research/loinc-licensing.md).
+- The LOINC logo is not used.
 - HL7® and FHIR® are the registered trademarks of Health Level Seven International; their use here does not
   constitute an endorsement by HL7.
 - LOINCForge is an independent project, not affiliated with or endorsed by Regenstrief Institute or HL7.
