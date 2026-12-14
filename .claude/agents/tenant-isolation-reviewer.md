@@ -24,7 +24,7 @@ Checklist:
    `(SELECT NULLIF(current_setting('app.tenant_id', true), '')::uuid)`. No policy lets a missing tenant read or write.
 2. The tenant is set per transaction (`set_config('app.tenant_id', ..., true)`, third argument `true`), never per
    session or connection: pooled connections carry it to the next request.
-3. The tenant comes only from the validated JWT's `tenant_id` claim in the core, and only from the core's internal
+3. The tenant comes only from the tenant claim of the validated JWT in the core, and only from the core's internal
    call (behind the internal token) or the queue message in the AI service. Never from a request body, query string,
    route or client header. The AI service is not reachable from outside.
 4. Runtime roles have no `BYPASSRLS`, are not superuser and own no table; owner credentials exist only in migration

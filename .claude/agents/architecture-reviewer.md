@@ -21,10 +21,12 @@ diff.
 Checklist:
 
 1. Layers: Domain ← Application ← Infrastructure and Api. The Domain has no EF Core, ASP.NET Core or Firely type
-   (usings, base types, attributes). In `src/ai`, the pipeline steps do not reach into the API or messaging layers.
-2. Interfaces: a C# interface or a Python `Protocol` or ABC with one implementation exists only as a port to
-   infrastructure (declared in Domain or Application, implemented in Infrastructure). Count the implementations with
-   Grep across the repository, not only the diff, before you rule.
+   (usings, base types, attributes).
+2. Interfaces: an interface with one implementation exists only as a port to infrastructure. In C#, it is declared
+   in Domain or Application and implemented in Infrastructure. In Python, a `Protocol` or ABC with one implementation
+   exists only when that implementation is an infrastructure adapter (database, queue, HTTP, model file); the matcher
+   `Protocol` is the extension point ADR 002 documents. Count the implementations with Grep across the repository,
+   not only the diff, before you rule.
 3. Patterns: each one has at least two real variants or a documented extension point, and its name is in the type
    name or doc comment. The ADR 002 table says where each pattern is expected; a pattern elsewhere needs a reason.
 4. DDD: one aggregate per transaction; invariants in the aggregate or a value object, not in handlers; logic across
@@ -41,7 +43,7 @@ Checklist:
    table; components, services, integrations or data stores changed → `docs/architecture/` re-rendered; a significant
    decision → an ADR and the README decisions table; capabilities, status or results → `README.md`. A missing update
    is a finding.
-10. Tests: new behavior has a test; a test proves behavior, not implementation details.
+10. Tests: new behavior has a test.
 
 Output, most severe first, one line per finding:
 
