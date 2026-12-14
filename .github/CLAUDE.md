@@ -14,7 +14,7 @@
 ## Pull requests
 
 - The body follows `pull_request_template.md` and contains `Closes #<issue>`.
-- Merge only by rebase; the branch is deleted on merge.
+- Merge only with a merge commit (`gh pr merge <n> --merge`); the branch is deleted on merge.
 
 ## Workflows
 
