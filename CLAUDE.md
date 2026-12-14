@@ -66,7 +66,7 @@ human review queue, and accuracy measured before and after fine-tuning. Multi-te
 - Issue lifecycle: on start, `gh issue edit <n> --add-assignee @me --add-label "status: in progress"`; after the
   merge, remove the label and comment the PR link with a short summary of what shipped.
 - Conventional Commits, atomic: one logical change per commit. Commit or push only when the user asks. Never push
-  to `main`; merge only with `gh pr merge <n> --rebase`.
+  to `main`; merge only with `gh pr merge <n> --merge` (a merge commit; rebase and squash merges are disabled).
 - Commits, PRs, issues, comments and releases are authored by Kauã only: no `Co-authored-by` trailer, no
   `Claude-Session`, no "Generated with Claude Code". The `guard-shell` hook and the CI `attribution` job enforce it.
 - Code, comments, docs, commits, issues and PRs in English.

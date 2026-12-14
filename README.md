@@ -190,7 +190,7 @@ loincforge/
 ## Engineering workflow
 
 - Every change starts as a GitHub issue with acceptance criteria, gets its own branch and lands through a pull request
-  that closes the issue. Merges are rebase-only and merged branches are deleted.
+  that closes the issue. Pull requests land as merge commits and merged branches are deleted.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/), one logical change per commit.
 - Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/), and the system map is regenerated with
   every architectural change.
