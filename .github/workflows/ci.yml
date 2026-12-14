@@ -56,8 +56,9 @@ jobs:
             range="$BEFORE..$AFTER"
           fi
           bash .github/scripts/check-attribution.sh "$range"
+      # Dependabot's body quotes upstream release notes, which may carry these markers; its commits are still checked.
       - name: Pull request text credits only the author
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
