@@ -204,7 +204,7 @@ All three run headless in GitHub Actions with no paid license.
 ## Implications for LOINCForge
 
 1. **ADR proposal.** "FHIR R4 for the exports; Firely validator in tests and HL7 validator in CI" is a significant
-   decision. It fits ADR 008 (reserved for this account's wave). The README badge already says R4; the README
+   decision: an ADR in #28, with the next free number. The README badge already says R4; the README
    capabilities row says "validated against a HAPI FHIR server" and would change to the two validators.
 2. **#28 scope sharpened:** the `ConceptMap` shape and `$translate` contract above, the equivalence codes per decision
    type, and the validators.
@@ -233,7 +233,7 @@ folder:
 - **New, phase 4** `feat(core): RNDS lab result (REL) export once the REL v4 FHIR profile is published`: document
   `Bundle` with `Composition`, `Observation`, `Specimen` and `Condition` per the RNDS guide; patient by CNS or CPF; lab
   by CNES; validated with the RNDS package. Depends on #29 and on the profile being published.
-- **New ADR 008** (in #28, or its own docs issue): FHIR R4 for exports and the validation tooling.
+- **A new ADR** (an ADR in #28, with the next free number): FHIR R4 for exports and the validation tooling.
 
 ## Not verified
 
