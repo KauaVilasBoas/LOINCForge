@@ -26,7 +26,10 @@ Solution `LoincForge.slnx` at the repo root; shared settings in the root `Direct
 ## Dispatcher
 
 - A request is an `ICommand`, `ICommand<T>` or `IQuery<T>` with one `ICommandHandler` or `IQueryHandler`; send it
-  through `IDispatcher`. `AddDispatcher(assemblies)` registers every handler and `IValidator<T>` it finds.
+  through `IDispatcher`. `AddDispatcher(assemblies)` registers every handler and `IValidator<T>` it finds; a second
+  handler for the same request fails at startup.
+- Requests are `sealed`: the dispatcher finds the handler and validators by the request's exact type, so a derived
+  request would miss them. An architecture test enforces it.
 - Pipeline behaviors (`IPipelineBehavior<TRequest, TResult>`, Decorator) run in registration order: logging, then
   validation, then any behavior registered after `AddDispatcher`. Logging writes the request type name, never the
   request.
