@@ -90,6 +90,17 @@ def test_the_env_example_placeholder_cannot_start_the_service(monkeypatch: pytes
         Settings(_env_file=Path(__file__).parents[1] / ".env.example")
 
 
+def test_settings_ignore_unknown_keys_in_the_env_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # One .env may carry other services' keys; they must not stop this service from starting.
+    monkeypatch.delenv("LOINCFORGE_INTERNAL_TOKEN", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text(f"LOINCFORGE_INTERNAL_TOKEN={VALID_TOKEN}\nHF_TOKEN=x\nLOINCFORGE_DATABASE_URL=x\n")
+
+    settings = Settings(_env_file=env_file)
+
+    assert settings.internal_token.get_secret_value() == VALID_TOKEN
+
+
 def test_settings_never_show_the_token() -> None:
     settings = Settings(internal_token=VALID_TOKEN)
 

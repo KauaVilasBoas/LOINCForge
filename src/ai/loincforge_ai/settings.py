@@ -7,8 +7,11 @@ MIN_INTERNAL_TOKEN_LENGTH = 32
 class Settings(BaseSettings):
     """Service settings from `LOINCFORGE_*` environment variables, then `.env` in the working directory."""
 
-    # Errors never echo the input, so a rejected token never reaches a log.
-    model_config = SettingsConfigDict(env_prefix="LOINCFORGE_", env_file=".env", hide_input_in_errors=True)
+    # Errors never echo the input, so a rejected token never reaches a log. A shared .env may hold other services'
+    # keys, so unknown keys are ignored instead of stopping the service.
+    model_config = SettingsConfigDict(
+        env_prefix="LOINCFORGE_", env_file=".env", extra="ignore", hide_input_in_errors=True
+    )
 
     internal_token: SecretStr
 
