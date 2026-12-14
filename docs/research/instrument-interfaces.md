@@ -16,8 +16,8 @@ by the manufacturers. Nothing from a paid standard is quoted. Claims we could no
 - LAW recommends LOINC in OBX-3 but allows vendor-defined codes, and UCUM units with exceptions. ASTM carries a vendor
   code and a free-text unit.
 - LIVD files, published by manufacturers, map vendor codes to suggested LOINC codes. One vendor code can need
-  different LOINC codes depending on specimen and result type, and labs disagreed with the LIVD suggestion for 41% of
-  the tests studied.
+  different LOINC codes depending on specimen and result type, and in a study of five US medical centers, 136 of the
+  331 tests covered by LIVD files carried a LOINC code different from the LIVD suggestion.
 - For LOINCForge, an adapter per protocol (Strategy) turns a message into one canonical result. The vendor dialect is
   configuration of that Strategy. The mapping key is the test code with its specimen and unit, never the code alone.
 
@@ -228,14 +228,16 @@ Sources: sections 1 and 2 above.
   ObservationDefinition and a ConceptMap from vendor code to a value set of LOINC codes
   ([LIVD IG, mapping](https://hl7.org/fhir/uv/livd/2024Jan/general-mapping.html)).
 - One vendor test can map to several LOINC codes depending on result or specimen (serum glucose in mass or substance
-  concentration; urine albumin in 24-hour or random urine), and the specimen and result descriptions are for a person
-  to pick the right code, not for machine parsing
-  ([LIVD IG, concepts](https://hl7.org/fhir/uv/livd/2024Jan/general-concepts.html)).
+  concentration; urine albumin in 24-hour or random urine)
+  ([LIVD IG, concepts](https://hl7.org/fhir/uv/livd/2024Jan/general-concepts.html)). The vendor specimen and result
+  descriptions in each LIVD row are there for a person to pick the right code, not for machine parsing
+  ([LIVD IG, definitions](https://hl7.org/fhir/uv/livd/2024Jan/general-definitions.html)).
 - CDC distributes LIVD files for SARS-CoV-2, Mpox, HIV, Lyme and Hantavirus tests. An asterisk marks a code the
   manufacturer did not verify ([CDC LIVD test code mapping](https://cdc.gov/laboratory-systems/php/livd-test-codemapping)).
-- In five US medical centers, 136 of 331 tests covered by LIVD (41%) used a LOINC code different from the LIVD
-  suggestion. The causes included 24-hour against random urine, quantitative against qualitative, methodless codes,
-  and mass against molar units; the authors conclude LIVD alone does not deliver interoperability
+- In a study of five US medical centers and three manufacturers, 136 of the 331 tests available in the LIVD files
+  (41%) were coded by the centers with a LOINC code different from the LIVD suggestion. The causes included 24-hour
+  against random urine, quantitative against qualitative, methodless codes, and mass against molar units; the authors
+  conclude LIVD alone does not deliver interoperability
   ([JAMIA 2022;29(8):1372-1380, PMC9277627](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277627)).
 
 ## 5. Vendor dialects: what changes between instruments
@@ -278,8 +280,8 @@ proprietary non-ASTM text format) is a new Strategy.
 - Each analyzer model has its own interface manual and options. LAW's goal is that a conformant analyzer and manager
   exchange orders and results "with minimal configuration", with mapping coordination needed only when LOINC is not
   used ([TF-2b](https://www.ihe.net/uploadedFiles/Documents/PaLM/IHE_PaLM_TF_Vol2b.pdf), 2.2.4).
-- What goes wrong, from the sources above: test codes mapped to the wrong LOINC (41% mismatch against LIVD,
-  [PMC9277627](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277627)); unit strings that are not UCUM (LAW 2.3.2);
+- What goes wrong, from the sources above: test codes mapped to a LOINC other than the vendor's suggestion (136 of
+  331 LIVD-covered tests in five centers, [PMC9277627](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277627)); unit strings that are not UCUM (LAW 2.3.2);
   dialect drift between analyzer models and software versions (section 5); results from extra runs that must not be
   reported (OBX-11 `R`); intermediaries that remap codes and lose the trail (ELR guide, triplet codes); no vendor
   interface at all ([PMC3049252](https://pmc.ncbi.nlm.nih.gov/articles/PMC3049252/)).
@@ -342,9 +344,10 @@ unit (section 4).
 3. **The mapping key includes specimen and unit.** This matches the `LocalTest` of #19 (code, name, specimen, unit,
    method) and the specimen and unit checks in #22's Specification. Instrument results look up approved mappings by
    that key.
-4. **LIVD is a prior, never an auto-accept.** With 41% of LIVD-covered tests coded differently by real labs and
-   unverified codes marked in CDC files, a LIVD suggestion enters as a ranked candidate with its source shown, and
-   ADR 005's policy still decides (#32). LIVD rows also need specimen and result description to pick between codes.
+4. **LIVD is a prior, never an auto-accept.** With 136 of 331 LIVD-covered tests coded differently in five medical
+   centers, and unverified codes marked in CDC files, a LIVD suggestion enters as a ranked candidate with its source
+   shown, and ADR 005's policy still decides (#32). LIVD rows also need specimen and result description to pick
+   between codes.
 5. **A LOINC already in the message is a candidate.** LAW and ORU^R01 can carry LOINC alternates in OBX-3. Treat it
    like LIVD: evidence for the ranker, shown in review, not a decision.
 6. **Units need a UCUM step.** ASTM units are free text, and LAW allows non-UCUM units. A per-profile unit table plus
