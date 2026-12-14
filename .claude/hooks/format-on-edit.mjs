@@ -14,8 +14,19 @@ try {
 }
 process.exit(0);
 
+// The repository or worktree that holds the file: sessions work in worktrees, where CLAUDE_PROJECT_DIR still points
+// to the main checkout and its formatters are not installed.
+function repositoryRoot(file) {
+  const git = spawnSync("git", ["-C", path.dirname(path.resolve(file)), "rev-parse", "--show-toplevel"], {
+    encoding: "utf8",
+    timeout: 5_000,
+  });
+  const top = git.status === 0 ? git.stdout.trim() : "";
+  return top || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+}
+
 function formatFile(file) {
-  const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  const root = repositoryRoot(file);
   const run = (cmd, args) => spawnSync(cmd, args, { cwd: root, stdio: "ignore", timeout: 30_000 });
   const ext = path.extname(file).toLowerCase();
 
