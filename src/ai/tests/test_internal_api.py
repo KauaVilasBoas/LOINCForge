@@ -118,6 +118,6 @@ def test_settings_never_show_the_token() -> None:
     assert VALID_TOKEN not in str(settings)
 
 
-def test_the_env_file_is_found_next_to_the_package_from_any_working_directory() -> None:
+def test_the_env_file_path_is_absolute_and_points_to_src_ai() -> None:
     # A relative path would follow the working directory: uv run --project, an IDE or the AppHost would miss it.
     assert ENV_FILE == Path(__file__).resolve().parents[1] / ".env"
