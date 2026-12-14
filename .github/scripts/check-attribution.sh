@@ -8,7 +8,8 @@ set -euo pipefail
 
 range=${1:?usage: check-attribution.sh <rev-range>}
 allowed=${ALLOWED_AUTHOR:-Kauã Vilas Boas}
-# ADR 007: release-please (through GITHUB_TOKEN) and Dependabot, matched by name and email.
+# ADR 007: release-please (through GITHUB_TOKEN) and Dependabot, matched by name and email. This lints the identity a
+# commit declares; it does not authenticate it (`git commit --author` can claim a bot).
 bots=(
   "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
   "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"

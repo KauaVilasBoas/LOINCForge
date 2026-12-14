@@ -26,7 +26,8 @@ bots.
   `github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>` and
   `dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>`. Every other commit must be Kauã's. The
   attribution markers (`Co-authored-by`, `Claude-Session`, "Generated with Claude Code") still fail any commit,
-  a bot's included.
+  a bot's included. The check lints the identity a commit declares; it is not authentication, since anyone can
+  commit with `--author` set to a bot.
 - No bot merges: a bot's pull request reaches `main` only through Kauã's merge.
 - Any other bot or identity needs a new ADR.
 
