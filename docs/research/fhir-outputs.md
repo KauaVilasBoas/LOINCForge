@@ -187,7 +187,8 @@ All three run headless in GitHub Actions with no paid license.
    `group.source` = the catalog's local code system, `group.target` = `http://loinc.org` with `targetVersion` = the
    LOINC release. Approved mappings use `equivalence` `equivalent` (or `wider`/`narrower` when a reviewer says so);
    "no LOINC applies" uses `unmatched`; pending ones are left out. Decision metadata (who, when, model and LOINC
-   versions) stays in the audit trail; the map carries a `target.comment` at most.
+   versions) stays in the audit trail; the map carries a `target.comment` at most. Per ADR 006, every target keeps
+   its official LOINC display name, and `ConceptMap.copyright` carries the LOINC notice.
 3. **`$translate` R4 in the core API**, not proxied to HAPI: the core owns tenancy and RLS. Inputs `code` + `system`,
    `coding` or `codeableConcept`, optional `url` and `targetsystem`; output `result` and `match` with `equivalence`.
    An unmapped or pending code returns `result = false` and a message, never a guess.
@@ -212,9 +213,9 @@ All three run headless in GitHub Actions with no paid license.
 4. **Brazil is phase 4, and waits for REL v4's profile.** The current RNDS profile is COVID and Mpox only and limits
    the exam code to an RNDS LOINC subset. When REL v4 is published, a new issue adds the RNDS Builder (document
    `Bundle`, CNS or CPF, CNES), probably with the RNDS package in the validator run.
-5. **Terminology in CI.** The HL7 validator checks codes against a terminology server. With LOINC files out of git
-   (ADR 004), CI either calls tx.fhir.org (network, and some calls are now refused) or runs without terminology
-   checks; the core's own tests already check LOINC codes against the local copy. To decide in #28.
+5. **Terminology in CI.** The HL7 validator checks codes against a terminology server: CI either calls tx.fhir.org
+   (network, and some calls are now refused) or runs it without terminology checks. LOINC codes themselves can be
+   checked against the pinned release that CI downloads under ADR 006. To decide in #28.
 6. **Displays.** RNDS exam displays are Portuguese texts written by RNDS, and the RNDS page does not say they come
    from the official pt-BR LOINC variant. The `ConceptMap` carries the LOINC display of the loaded release; RNDS
    displays belong to the RNDS Builder.
