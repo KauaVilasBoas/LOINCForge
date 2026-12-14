@@ -164,6 +164,15 @@ test("guard-shell decides a bare git push by the current branch", () => {
   assert.equal(shell("git push origin feat/1-x", { cwd: onMain }), 0, "explicit feature refspec from main");
 });
 
+test("guard-shell resolves a HEAD refspec to the current branch", () => {
+  const onMain = repoOn("main");
+  const onFeature = repoOn("feat/1-x");
+  for (const command of ["git push origin HEAD", "git push -u origin HEAD", "git push origin @"]) {
+    assert.equal(shell(command, { cwd: onMain }), 2, `${command} on main`);
+    assert.equal(shell(command, { cwd: onFeature }), 0, `${command} on feat/1-x`);
+  }
+});
+
 test("instructions-log appends one JSON line per event and never blocks", () => {
   const logDir = mkdtempSync(path.join(scratch, "log-"));
   const env = { ...process.env, CLAUDE_CONFIG_DIR: logDir };
