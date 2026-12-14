@@ -24,20 +24,24 @@ public sealed class LayerDependencyTests
             AspNetCore
         );
 
-    // The dispatcher lives in BuildingBlocks, which Domain references, so it is named explicitly:
-    // the domain holds aggregates and value objects, not commands and handlers.
+    // An allow list, not a deny list: BuildingBlocks brings logging and DI packages along
+    // transitively, and a deny list would let a Domain type take an ILogger. The domain holds
+    // aggregates and value objects, not commands, handlers or infrastructure.
     [Fact]
-    public void Domain_depends_only_on_BuildingBlocks_and_not_on_the_dispatcher() =>
-        AssertNoDependency(
-            typeof(Domain.AssemblyMarker).Assembly,
-            "LoincForge.BuildingBlocks.Cqrs",
-            "LoincForge.Application",
-            "LoincForge.Infrastructure",
-            "LoincForge.Api",
-            EfCore,
-            AspNetCore,
-            Firely
-        );
+    public void Domain_depends_only_on_System_and_BuildingBlocks_results()
+    {
+        var result = Types
+            .InAssembly(typeof(Domain.AssemblyMarker).Assembly)
+            .Should()
+            .OnlyHaveDependencyOn(
+                "System",
+                "LoincForge.Domain",
+                "LoincForge.BuildingBlocks.Results"
+            )
+            .GetResult();
+
+        AssertSuccessful(typeof(Domain.AssemblyMarker).Assembly, result);
+    }
 
     [Fact]
     public void Application_does_not_depend_on_Infrastructure_Api_EF_Core_ASP_NET_Core_or_Firely() =>
@@ -62,6 +66,11 @@ public sealed class LayerDependencyTests
             .NotHaveDependencyOnAny(forbidden)
             .GetResult();
 
+        AssertSuccessful(assembly, result);
+    }
+
+    private static void AssertSuccessful(Assembly assembly, NetArchTest.Rules.TestResult result)
+    {
         // An empty assembly would pass every rule, so the rule must have something to check.
         Assert.NotEmpty(result.SelectedTypesForTesting);
         Assert.True(
