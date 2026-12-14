@@ -1,0 +1,40 @@
+name: Research
+description: A question to answer from primary sources before building.
+title: "research: "
+labels: ["research"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What we need to know, stated so the answer can be checked.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: The decision or issue this research unblocks.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources to start from
+      description: Primary sources first (standards bodies, governments, peer-reviewed papers). Rules in `docs/research/CLAUDE.md`.
+  - type: input
+    id: deliverable
+    attributes:
+      label: Deliverable
+      placeholder: docs/research/<topic>.md
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Every factual claim links its source.
+        - [ ] "Implications for LOINCForge" lists the decisions and follow-up issues.
+    validations:
+      required: true

@@ -1,0 +1,37 @@
+name: Bug
+description: Something does not behave as documented.
+title: "fix(<area>): "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      description: Link the README section, ADR or acceptance criterion that says so.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or screenshots
+      description: Never paste secrets, tokens, LOINC files or real patient data.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [core, ai, web, contracts, terminology, evals, integration, infra, docs, claude]

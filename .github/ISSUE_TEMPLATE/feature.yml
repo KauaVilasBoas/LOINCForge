@@ -1,0 +1,48 @@
+name: Feature or task
+description: A change with a clear scope and testable acceptance criteria.
+title: "feat(<area>): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title in Conventional Commits form (`feat(core): ...`, `chore(ai): ...`). Format rules in `.github/CLAUDE.md`.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this matters. Link the ADR, research doc or issue it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What this issue delivers, as a bullet list.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What a reader might expect here but belongs to another issue.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable, testable checks, one checkbox each.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: depends-on
+    attributes:
+      label: Depends on
+      placeholder: "#12, #13 (or Nothing)"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [core, ai, web, contracts, terminology, evals, integration, infra, docs, claude]
