@@ -1,0 +1,31 @@
+[project]
+name = "loincforge-ai"
+version = "0.1.0"
+description = "LOINCForge AI service: normalization, LOINC candidate retrieval, re-ranking and evals. Internal only."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.1",
+    "pydantic-settings>=2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Defaults plus imports, modern syntax, likely bugs, security (bandit) and type hints on public functions.
+extend-select = ["I", "UP", "B", "S", "ANN", "N", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+# The service is a uv virtual project (not installed), so tests import the package from this folder.
+pythonpath = ["."]
+testpaths = ["tests"]
