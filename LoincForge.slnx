@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/core/">
+    <Project Path="src/core/LoincForge.BuildingBlocks/LoincForge.BuildingBlocks.csproj" />
+  </Folder>
+  <Folder Name="/src/core/tests/">
+    <Project Path="src/core/tests/LoincForge.UnitTests/LoincForge.UnitTests.csproj" />
+  </Folder>
+</Solution>
