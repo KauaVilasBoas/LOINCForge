@@ -217,19 +217,30 @@ const formatIn = (file, projectDir) =>
     env: { ...process.env, CLAUDE_CONFIG_DIR: configDir, CLAUDE_PROJECT_DIR: projectDir },
   });
 
-test("format-on-edit uses the formatter of the worktree that holds the file, not the project dir", () => {
-  const worktree = withFakePrettier(repoOn("feat/1-x"));
-  const file = path.join(worktree, "src", "web", "app.ts");
+const unformattedFile = (dir) => {
+  const file = path.join(dir, "app.ts");
   writeFileSync(file, "const x=1\n");
+  return file;
+};
+
+test("format-on-edit uses the formatter of the project worktree that holds the file, not the main checkout", () => {
   const mainCheckout = repoOn("main");
+  spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "x"], {
+    cwd: mainCheckout,
+  });
+  const worktree = path.join(scratch, `worktree-${path.basename(mainCheckout)}`);
+  spawnSync("git", ["worktree", "add", "-q", "-b", "feat/1-x", worktree], { cwd: mainCheckout });
+  const file = unformattedFile(withFakePrettier(worktree));
   assert.equal(formatIn(file, mainCheckout), 0);
   assert.equal(readFileSync(file, "utf8"), "formatted\n");
 });
 
-test("format-on-edit falls back to the project dir for a file outside any repository", () => {
+test("format-on-edit never runs a formatter from outside the project's repository", () => {
   const project = withFakePrettier(repoOn("main"));
-  const file = path.join(mkdtempSync(path.join(scratch, "loose-")), "app.ts");
-  writeFileSync(file, "const x=1\n");
-  assert.equal(formatIn(file, project), 0);
-  assert.equal(readFileSync(file, "utf8"), "formatted\n");
+  const foreignRepo = unformattedFile(withFakePrettier(repoOn("main")));
+  const looseFile = unformattedFile(mkdtempSync(path.join(scratch, "loose-")));
+  for (const file of [foreignRepo, looseFile]) {
+    assert.equal(formatIn(file, project), 0);
+    assert.equal(readFileSync(file, "utf8"), "const x=1\n", file);
+  }
 });

@@ -14,19 +14,27 @@ try {
 }
 process.exit(0);
 
-// The repository or worktree that holds the file: sessions work in worktrees, where CLAUDE_PROJECT_DIR still points
-// to the main checkout and its formatters are not installed.
-function repositoryRoot(file) {
-  const git = spawnSync("git", ["-C", path.dirname(path.resolve(file)), "rev-parse", "--show-toplevel"], {
+// `git rev-parse` answers for `dir`, one absolute path per flag; [] outside a repository.
+function gitPaths(dir, ...flags) {
+  const git = spawnSync("git", ["-C", dir, "rev-parse", "--path-format=absolute", ...flags], {
     encoding: "utf8",
     timeout: 5_000,
   });
-  const top = git.status === 0 ? git.stdout.trim() : "";
-  return top || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  return git.status === 0 ? git.stdout.trim().split(/\r?\n/).map((p) => path.resolve(p)) : [];
+}
+
+// The worktree that holds the file, and only when it belongs to the project's repository. Sessions edit in
+// worktrees, where CLAUDE_PROJECT_DIR still points to the main checkout and its formatters are not installed; a
+// formatter from any other repository is code nobody here reviewed, so it never runs.
+function projectWorktreeRoot(file) {
+  const [commonDir, top] = gitPaths(path.dirname(path.resolve(file)), "--git-common-dir", "--show-toplevel");
+  const [projectCommonDir] = gitPaths(process.env.CLAUDE_PROJECT_DIR || process.cwd(), "--git-common-dir");
+  return commonDir && commonDir === projectCommonDir ? top : "";
 }
 
 function formatFile(file) {
-  const root = repositoryRoot(file);
+  const root = projectWorktreeRoot(file);
+  if (!root) return;
   const run = (cmd, args) => spawnSync(cmd, args, { cwd: root, stdio: "ignore", timeout: 30_000 });
   const ext = path.extname(file).toLowerCase();
 
