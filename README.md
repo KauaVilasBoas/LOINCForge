@@ -133,8 +133,9 @@ A pattern is used only where there are at least two real variants or a documente
 | [001](docs/adr/001-core-in-dotnet-ai-in-python.md) | Core in .NET, AI in Python | .NET fits the B2B domain and FHIR (Firely); training and evals live in Python | Two runtimes and a network boundary |
 | [002](docs/adr/002-ddd-cqrs-clean-architecture-and-patterns.md) | DDD, CQRS, Clean Architecture, patterns where they pay | New formats, matchers and exports become additions, not rewrites | More types up front |
 | [003](docs/adr/003-multi-tenancy-with-postgresql-rls.md) | Multi-tenancy with PostgreSQL RLS | A query bug still cannot return another lab's catalog | The tenant must be set per transaction |
-| [004](docs/adr/004-loinc-content-stays-out-of-git.md) | LOINC content stays out of git | LOINC is licensed; redistribution terms are under review | Reproducing results needs a free LOINC account |
+| [004](docs/adr/004-loinc-content-stays-out-of-git.md) | LOINC content stays out of git (superseded by 006) | LOINC is licensed; redistribution terms were under review | Reproducing results needs a free LOINC account |
 | [005](docs/adr/005-human-in-the-loop-mapping-policy.md) | A mapping is accepted only by an explicit policy or a person | A wrong code changes how a result is read | More review work until the policy is calibrated |
+| [006](docs/adr/006-loinc-out-of-git-ci-downloads-pinned-release.md) | LOINC stays out of git; CI downloads the pinned release | The evals run on real LOINC in CI while the repository stays MIT | One CI secret and a cache step; fork pull requests skip the evals |
 
 ## Results
 
@@ -210,7 +211,7 @@ loincforge/
   > Inc.
 
 - The LOINC release files are not in this repository: to run LOINCForge, download LOINC with your own free account at
-  loinc.org ([ADR 004](docs/adr/004-loinc-content-stays-out-of-git.md)). LOINC content keeps its own license; the MIT
+  loinc.org ([ADR 006](docs/adr/006-loinc-out-of-git-ci-downloads-pinned-release.md)). LOINC content keeps its own license; the MIT
   license below does not cover it. What the license allows here is researched in
   [`docs/research/loinc-licensing.md`](docs/research/loinc-licensing.md).
 - The LOINC logo is not used.

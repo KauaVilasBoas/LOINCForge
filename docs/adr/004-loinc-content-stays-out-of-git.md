@@ -1,6 +1,6 @@
 # 004. LOINC content stays out of git until the license review says otherwise
 
-- Status: Accepted
+- Status: Superseded by [006](006-loinc-out-of-git-ci-downloads-pinned-release.md)
 - Date: 2026-12-14
 
 ## Context
