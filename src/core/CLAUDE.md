@@ -30,6 +30,9 @@ Solution `LoincForge.slnx` at the repo root; shared settings in the root `Direct
   handler for the same request fails at startup.
 - Requests are `sealed`: the dispatcher finds the handler and validators by the request's exact type, so a derived
   request would miss them. An architecture test enforces it.
+- `IDispatcher` has one implementation on purpose, an exception to the root "one implementation" rule: it is the
+  dispatcher's documented extension point, so callers depend on the contract and the implementation can be replaced
+  or wrapped as the core scales.
 - Pipeline behaviors (`IPipelineBehavior<TRequest, TResult>`, Decorator) run in registration order: logging, then
   validation, then any behavior registered after `AddDispatcher`. Logging writes the request type name, never the
   request.
