@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.eNhancedEdition" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\LoincForge.BuildingBlocks\LoincForge.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\LoincForge.Domain\LoincForge.Domain.csproj" />
+    <ProjectReference Include="..\..\LoincForge.Application\LoincForge.Application.csproj" />
+    <ProjectReference Include="..\..\LoincForge.Infrastructure\LoincForge.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\LoincForge.Application\LoincForge.Application.csproj" />
+    <ProjectReference Include="..\LoincForge.Infrastructure\LoincForge.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\LoincForge.Application\LoincForge.Application.csproj" />
+  </ItemGroup>
+</Project>
