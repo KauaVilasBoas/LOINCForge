@@ -9,7 +9,8 @@ Status: skeleton. `api/` and `settings.py` exist; the other folders below arrive
 
 uv project (`pyproject.toml`, `uv.lock`; a virtual project, so pytest imports the package from this folder), package
 `loincforge_ai/`, tests in `tests/`. Settings (`settings.py`) come from `LOINCFORGE_*` environment variables, then
-`src/ai/.env` (git-ignored; copy `.env.example`); secrets are `SecretStr`.
+`src/ai/.env` (git-ignored; copy `.env.example`), found from any working directory; unknown keys in it are ignored.
+Secrets are `SecretStr`.
 
 - `api/`: FastAPI app factory (`create_app`), `InternalTokenMiddleware`, `/health`; `/suggest` later.
 - `normalization/`: abbreviations (pt-BR and English), accents, casing, units.
@@ -37,7 +38,8 @@ uv project (`pyproject.toml`, `uv.lock`; a virtual project, so pytest imports th
   included (401, never 404). Never add a route or mount that skips it, and keep OpenAPI and the docs off.
 - `create_app()` raises without `LOINCFORGE_INTERNAL_TOKEN` of 32 characters or more. Settings errors hide their
   input, so a token never reaches a log; keep `hide_input_in_errors`.
-- Tests that read settings from the environment `chdir` to an empty folder, so a developer's `.env` never leaks in.
+- Tests never read `src/ai/.env`: an autouse fixture turns `env_file` off, and a test that needs a dotenv file
+  writes one in `tmp_path` and passes `_env_file`.
 
 ## Commands
 

@@ -6,21 +6,21 @@ from pydantic import ValidationError
 from starlette.testclient import WebSocketDenialResponse
 
 from loincforge_ai.api.app import create_app
-from loincforge_ai.settings import Settings
+from loincforge_ai.settings import ENV_FILE, Settings
 
 TOKEN_HEADER = "X-LoincForge-Internal-Token"  # noqa: S105 - a header name, not a secret
 VALID_TOKEN = "t" * 32
 
 
+@pytest.fixture(autouse=True)
+def no_env_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A developer's src/ai/.env never reaches a test: the suite runs the same on every machine.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+
+
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(create_app(Settings(internal_token=VALID_TOKEN)))
-
-
-@pytest.fixture
-def no_env_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    # Settings read .env from the working directory; an empty folder keeps a developer's .env out of the test.
-    monkeypatch.chdir(tmp_path)
 
 
 def test_health_answers_200_with_the_internal_token(client: TestClient) -> None:
@@ -54,7 +54,6 @@ def test_websocket_without_the_token_is_denied_with_401(client: TestClient) -> N
     assert denial.value.status_code == 401
 
 
-@pytest.mark.usefixtures("no_env_file")
 def test_app_refuses_to_start_without_the_internal_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LOINCFORGE_INTERNAL_TOKEN", raising=False)
 
@@ -62,7 +61,6 @@ def test_app_refuses_to_start_without_the_internal_token(monkeypatch: pytest.Mon
         create_app()
 
 
-@pytest.mark.usefixtures("no_env_file")
 def test_app_refuses_a_token_shorter_than_32_characters(monkeypatch: pytest.MonkeyPatch) -> None:
     short_token = "s" * 31
     monkeypatch.setenv("LOINCFORGE_INTERNAL_TOKEN", short_token)
@@ -73,7 +71,6 @@ def test_app_refuses_a_token_shorter_than_32_characters(monkeypatch: pytest.Monk
     assert short_token not in str(error.value)
 
 
-@pytest.mark.usefixtures("no_env_file")
 def test_app_takes_the_token_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LOINCFORGE_INTERNAL_TOKEN", VALID_TOKEN)
 
@@ -106,3 +103,8 @@ def test_settings_never_show_the_token() -> None:
 
     assert VALID_TOKEN not in repr(settings)
     assert VALID_TOKEN not in str(settings)
+
+
+def test_the_env_file_is_found_next_to_the_package_from_any_working_directory() -> None:
+    # A relative path would follow the working directory: uv run --project, an IDE or the AppHost would miss it.
+    assert ENV_FILE == Path(__file__).resolve().parents[1] / ".env"
