@@ -1,0 +1,54 @@
+name: CI core
+
+# The .NET core (src/core). Runs only when the core or the shared .NET build files change.
+on:
+  pull_request:
+    paths:
+      - "src/core/**"
+      - "LoincForge.slnx"
+      - "global.json"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - ".config/dotnet-tools.json"
+      - ".editorconfig"
+      - ".github/workflows/ci-core.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/core/**"
+      - "LoincForge.slnx"
+      - "global.json"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - ".config/dotnet-tools.json"
+      - ".editorconfig"
+      - ".github/workflows/ci-core.yml"
+
+permissions:
+  contents: read
+
+# One run per ref: a new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  core:
+    name: core (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No NuGet cache: the action's cache needs packages.lock.json files, which the repo does not use.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore tools
+        run: dotnet tool restore
+      - name: Check formatting
+        run: dotnet csharpier check .
+      - name: Build
+        run: dotnet build --configuration Release
+      - name: Test
+        run: dotnet test --configuration Release --no-build
