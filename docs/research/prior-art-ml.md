@@ -71,13 +71,13 @@ were swapped; this file uses the papers as published.
 - **Takeaways:** training on LOINC's own names helps; bigger candidate sets cost about 9 points of top-1; TF-IDF beats
   plain BERT embeddings.
 
-### Gronsbell et al., arXiv 2025 — PEHRT harmonization pipeline ([arXiv 2509.08553](https://arxiv.org/abs/2509.08553))
+### Gronsbell et al., arXiv 2025 — PEHRT harmonization pipeline ([arXiv 2509.08553v3](https://arxiv.org/abs/2509.08553v3))
 
 - **Scope:** a general EHR harmonization pipeline; LOINC mapping is one evaluation: VA local lab codes against 11,808
   curated mappings from OMOP, reported as top-k accuracy (section 5.3).
-- **Results (Table 4, top-1/top-5/top-10, %):** OpenAI text-embedding-3-small 49.34/79.92/85.00; SapBERT
-  44.26/66.05/72.45; BGE 34.98/52.96/59.36; CODER 30.83/58.38/69.27; the pipeline's own BONMI+ 23.55/50.66/62.53;
-  BioBERT and PubMedBERT below 8% top-1.
+- **Results (Table 4, top-1/top-5/top-10, %):** OpenAI text-embedding-3-small 49.34/79.92/85.00; SBERT, which the
+  table caption expands to SapBERT, 44.26/66.05/72.45; BGE 34.98/52.96/59.36; CODER 30.83/58.38/69.27; the
+  pipeline's own BONMI+ 23.55/50.66/62.53; BioBERT and PubMedBERT below 8% top-1.
 - **Hard to compare:** embeddings used without task fine-tuning; candidate set size and split not stated.
 
 ### Wu et al., JMIR 2026 — LabBridge, an LLM agent ([PMC13494520](https://pmc.ncbi.nlm.nih.gov/articles/PMC13494520/))
@@ -199,7 +199,7 @@ For the orchestrator, with Kauã's approval:
 - [Parr et al., JAMIA 2018, PMC7646911](https://pmc.ncbi.nlm.nih.gov/articles/PMC7646911)
 - [Kelly et al., AMIA 2021, PMC8861721](https://pmc.ncbi.nlm.nih.gov/articles/PMC8861721)
 - [Tu et al., ML4H 2022, PMLR 193](https://proceedings.mlr.press/v193/tu22a.html)
-- [Gronsbell et al., arXiv 2509.08553](https://arxiv.org/abs/2509.08553)
+- [Gronsbell et al., arXiv 2509.08553v3 (3 Dec 2025)](https://arxiv.org/abs/2509.08553v3)
 - [Wu et al., JMIR 2026, PMC13494520](https://pmc.ncbi.nlm.nih.gov/articles/PMC13494520/) (also
   [JMIR e92499](https://www.jmir.org/2026/1/e92499))
 - [Liu et al., SapBERT, arXiv 2010.11784](https://arxiv.org/abs/2010.11784)
