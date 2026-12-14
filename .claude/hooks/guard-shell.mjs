@@ -79,7 +79,11 @@ function currentBranch() {
 }
 
 // The destination branch of a refspec: `main`, `+main`, `HEAD:main`, `feat/x:main`, `:main`, `refs/heads/main`.
-const destination = (refspec) => refspec.replace(/^\+/, "").split(":").pop().replace(/^refs\/heads\//, "");
+// A bare `HEAD` or `@` means the branch that is checked out.
+function destination(refspec) {
+  const branch = refspec.replace(/^\+/, "").split(":").pop().replace(/^refs\/heads\//, "");
+  return branch === "HEAD" || branch === "@" ? currentBranch() : branch;
+}
 
 function pushesMain(command) {
   return segments(command).some((tokens) => {
