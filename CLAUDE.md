@@ -112,5 +112,5 @@ of a saved patch (`git diff base..head > file`), with `git diff --name-status ba
 |---|---|---|
 | `dotnet-core-engineer` | a feature or fix touches C# in `src/core/` | all |
 | `ai-engineer` | a feature or fix touches Python in `src/ai/` | all |
-| `architecture-reviewer` | before any code change is called done, and on every commit a wave sends to review: ADR 002, the architecture rules, docs kept alive | Read, Grep, Glob |
+| `architecture-reviewer` | before a change under `src/` is called done, and on every commit an orchestrated wave sends to review: ADR 002, the architecture rules, docs kept alive | Read, Grep, Glob |
 | `tenant-isolation-reviewer` | a change touches persistence, SQL, RLS, migrations, roles, auth, the internal token, queues, caches, file storage, search or training data | Read, Grep, Glob |

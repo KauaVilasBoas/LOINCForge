@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: Read-only reviewer of a code change against ADR 002 and the root CLAUDE.md architecture rules (Clean Architecture layers, DDD, CQRS, Clean Code, patterns only with two real variants or a documented extension point) and against "Keep the docs alive" (folder CLAUDE.md, diagram, ADRs, README). Use before any change in src/ or the shared contracts is called done, and on every commit an orchestrated wave sends to review. Give it the diff text or the path of a saved patch (git diff base..head > file), with git diff --name-status base..head, plus the worktree path.
+description: Read-only reviewer of a code change against ADR 002 and the root CLAUDE.md architecture rules (Clean Architecture layers, DDD, CQRS, Clean Code, patterns only with two real variants or a documented extension point) and against "Keep the docs alive" (folder CLAUDE.md, diagram, ADRs, README). Use before a change under src/ is called done, and on every commit an orchestrated wave sends to review. Give it the diff text or the path of a saved patch (git diff base..head > file), with git diff --name-status base..head, plus the worktree path.
 tools: Read, Grep, Glob
 model: inherit
 ---
