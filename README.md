@@ -48,12 +48,13 @@ observations, and delivered in standard messages such as FHIR resources. Today t
   mapped 63% to 76% of local tests, and 11% to 27% still had to be mapped by hand
   ([PMC1479929](https://pmc.ncbi.nlm.nih.gov/articles/PMC1479929)).
 - In 7 million electronic lab reports sent to health departments in two US states, fewer than 20% carried a LOINC
-  code ([PMC4832593](https://pmc.ncbi.nlm.nih.gov/articles/PMC4832593)).
+  code for the test or a SNOMED CT code for the result ([PMC4832593](https://pmc.ncbi.nlm.nih.gov/articles/PMC4832593)).
 - In the US, LOINC is the vocabulary for laboratory data in USCDI
   ([ONC ISA](https://isp.healthit.gov/uscdi-data-class/laboratory?page=1)) and for lab results reported to public
   health ([ONC](https://www.healthit.gov/test-method/transmission-public-health-agencies-reportable-laboratory-tests-and-valueresults)).
   In Brazil, since September 2025 every lab result in the country must follow the national lab result model and be
-  sent to the national health data network (RNDS), with the test coded in LOINC or in the public lab system's coding
+  sent to the national health data network (RNDS), with the result coded according to LOINC or the public lab
+  system's (GAL) coding
   ([Portaria GM/MS 8.276/2025](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt8276_01_10_2025.html)). The
   Ministry of Health still calls that coverage partial
   ([work plan](https://www.gov.br/saude/pt-br/acesso-a-informacao/licitacoes-e-contratos/termos-de-cooperacao/2024/act-no-14-2024-seidigi/plano-de-trabalho-aditivo)).

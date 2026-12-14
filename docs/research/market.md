@@ -29,7 +29,7 @@ this file.
   - Portaria GM/MS nº 8.276, of 2025-09-29, created the lab result model REL in the national health data network
     (RNDS) ([Portaria 8.276/2025](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt8276_01_10_2025.html)).
     - Art. 3 requires lab results from the whole country to follow the model and be sent regularly to the RNDS.
-    - Art. 2 asks for the test to be coded in LOINC, or in the coding of the public lab system GAL.
+    - Art. 2, XIII asks for the result to be coded according to LOINC or the coding of the public lab system GAL.
     - The ordinance took effect on publication and sets no phase-in. Technical specifications come later.
     - It revoked the earlier, narrower model (Portaria SAES/MS nº 883/2022).
   - Portaria GM/MS nº 10.341, of 2026-03-12, added the RELC: lab results with a clinical report
@@ -66,7 +66,8 @@ this file.
     ([CMS measure specification](https://www.cms.gov/files/document/electronic-reportable-laboratory-result-reporting-2021-01-29.pdf)).
 - **Coding gaps persist.**
   - In 7 million lab reports sent to health departments in two states, fewer than 20% carried a LOINC code for the
-    test ([Dixon et al., Lab Med 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4832593)).
+    test or a SNOMED CT code for the result
+    ([Dixon et al., Lab Med 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4832593)).
   - In a pilot at five medical centers from 2019 to 2021, the LOINC codes used by the centers differed from the
     manufacturers' LIVD codes for 136 of 331 tests, 41%
     ([Cholan et al., JAMIA 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277627);
