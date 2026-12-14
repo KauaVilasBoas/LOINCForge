@@ -1,0 +1,27 @@
+name: Release
+
+# Keeps the release pull request up to date on every push to main; merging it tags the version and publishes the
+# GitHub release (ADR 007). Config: release-please-config.json; current version: .release-please-manifest.json.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Runs queue up: a release run is never cancelled halfway.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    # Writes the release branch, tag and release, the release pull request and its labels.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
