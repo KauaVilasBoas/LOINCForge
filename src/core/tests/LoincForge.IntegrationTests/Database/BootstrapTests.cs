@@ -56,7 +56,7 @@ public sealed class BootstrapTests
     [Theory]
     [InlineData(Role.AppCore, Schema.Core)]
     [InlineData(Role.AppAi, Schema.Ai)]
-    public async Task A_runtime_role_reads_and_writes_the_tables_its_owner_creates(
+    public async Task A_runtime_role_reads_and_writes_the_tables_and_sequences_its_owner_creates(
         string role,
         string schema
     )
@@ -64,9 +64,10 @@ public sealed class BootstrapTests
         await db.ExecuteAsync(
             role,
             $"""
-            INSERT INTO {schema}.{BootstrapFixture.SampleTable} VALUES (2);
-            UPDATE {schema}.{BootstrapFixture.SampleTable} SET id = 3 WHERE id = 2;
-            DELETE FROM {schema}.{BootstrapFixture.SampleTable} WHERE id = 3;
+            INSERT INTO {schema}.{BootstrapFixture.SampleTable} DEFAULT VALUES;
+            SELECT nextval('{schema}.{BootstrapFixture.SampleSequence}');
+            UPDATE {schema}.{BootstrapFixture.SampleTable} SET id = id WHERE id <> 1;
+            DELETE FROM {schema}.{BootstrapFixture.SampleTable} WHERE id <> 1;
             """
         );
 
@@ -102,6 +103,13 @@ public sealed class BootstrapTests
     [InlineData(Role.AppAi, "DELETE FROM terminology.sample")]
     [InlineData(Role.AppAi, "TRUNCATE terminology.sample")]
     public Task A_runtime_role_cannot_write_terminology(string role, string sql) =>
+        DeniedAsync(role, sql);
+
+    // TRUNCATE ignores RLS: a runtime role that had it could empty every tenant's rows at once.
+    [Theory]
+    [InlineData(Role.AppCore, "TRUNCATE core.sample")]
+    [InlineData(Role.AppAi, "TRUNCATE ai.sample")]
+    public Task A_runtime_role_cannot_truncate_its_own_tables(string role, string sql) =>
         DeniedAsync(role, sql);
 
     [Theory]

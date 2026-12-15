@@ -15,7 +15,9 @@ Status: PostgreSQL bootstrap (`postgres/init/`), Keycloak dev realm (`keycloak/`
 - Scripts run inside Linux containers: POSIX sh, LF line endings (`.gitattributes`).
 - Demo users and passwords in a realm file are for local development only, and the file says so.
 - No secret values in files: generated on the first run (Aspire parameters) or read from the environment.
-- `postgres/init/` runs only on an empty data volume: a change to it needs a new volume (see its README), and its
-  privileges are proven by `src/core/tests/LoincForge.IntegrationTests`, which runs the same script.
+- Every `GRANT`, `REVOKE` or role attribute in `postgres/init/` has an allow or deny case in
+  `src/core/tests/LoincForge.IntegrationTests` (`RolePrivilegeListTests` holds each role's exact privileges); a change
+  to `init/` adds or updates one. `init/` runs only on an empty data volume, so a change to it also needs a new
+  volume (see its README).
 - The broker declares the whole topology and the services declare nothing: a new queue, binding or routing key
   changes `rabbitmq/definitions.json` and its permissions in the same PR as the contract that needs it.

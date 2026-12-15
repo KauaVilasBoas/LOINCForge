@@ -24,10 +24,16 @@ public sealed class BootstrapFixture : IAsyncLifetime
 
     public const string InitScript = "/docker-entrypoint-initdb.d/01-roles-and-schemas.sh";
 
-    /// <summary>A table and a function each schema owner creates after the bootstrap.</summary>
+    /// <summary>
+    /// A table and a function each schema owner creates after the bootstrap. The table's <c>serial</c>
+    /// key gives it a sequence (<c>sample_id_seq</c>) that a runtime role needs <c>USAGE</c> on to insert;
+    /// an identity column would not, so it could not prove the sequence grant.
+    /// </summary>
     public const string SampleTable = "sample";
 
     public const string SampleFunction = "sample_function";
+
+    public const string SampleSequence = "sample_id_seq";
 
     /// <summary>Every role the bootstrap creates, as <c>deploy/postgres/README.md</c> lists them.</summary>
     public static readonly string[] Roles =
@@ -115,6 +121,23 @@ public sealed class BootstrapFixture : IAsyncLifetime
         return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 
+    /// <summary>The first column of every row the query returns.</summary>
+    public async Task<List<string>> ListAsync(string role, string sql)
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString(role));
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(
+            TestContext.Current.CancellationToken
+        );
+        var rows = new List<string>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+        {
+            rows.Add(reader.GetString(0));
+        }
+        return rows;
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (container is not null)
@@ -127,8 +150,8 @@ public sealed class BootstrapFixture : IAsyncLifetime
         ExecuteAsync(
             owner,
             $"""
-            CREATE TABLE {schema}.{SampleTable} (id integer PRIMARY KEY);
-            INSERT INTO {schema}.{SampleTable} VALUES (1);
+            CREATE TABLE {schema}.{SampleTable} (id serial PRIMARY KEY);
+            INSERT INTO {schema}.{SampleTable} DEFAULT VALUES;
             CREATE FUNCTION {schema}.{SampleFunction}() RETURNS integer LANGUAGE sql AS 'SELECT 1';
             """
         );
