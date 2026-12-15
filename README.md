@@ -144,6 +144,7 @@ A pattern is used only where there are at least two real variants or a documente
 | [004](docs/adr/004-loinc-content-stays-out-of-git.md) | LOINC content stays out of git (superseded by 006) | LOINC is licensed; redistribution terms were under review | Reproducing results needs a free LOINC account |
 | [005](docs/adr/005-human-in-the-loop-mapping-policy.md) | A mapping is accepted only by an explicit policy or a person | A wrong code changes how a result is read | More review work until the policy is calibrated |
 | [006](docs/adr/006-loinc-out-of-git-ci-downloads-pinned-release.md) | LOINC stays out of git; CI downloads the pinned release | The evals run on real LOINC in CI while the repository stays MIT | One CI secret and a cache step; fork pull requests skip the evals |
+| [007](docs/adr/007-release-and-dependency-bots-may-commit.md) | Release and dependency bots may commit | SemVer releases and dependency updates without manual chores | Two bots appear as contributors |
 
 ## Results
 

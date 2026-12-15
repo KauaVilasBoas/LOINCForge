@@ -19,7 +19,13 @@
 ## Workflows
 
 - `ci.yml` runs the hook self-test and the `attribution` check (`scripts/check-attribution.sh`) on every PR and push
-  to `main`.
+  to `main`. The check accepts Kauã and only the two bots of ADR 007, matched by name and email.
+- `release-please.yml` keeps the release pull request open on every push to `main` (config in
+  `release-please-config.json`, current version in `.release-please-manifest.json`). Merge it with a merge commit to
+  tag the version and publish the release; never edit `version.txt` or `CHANGELOG.md` by hand. It runs no CI (opened
+  with `GITHUB_TOKEN`).
+- `dependabot.yml`: weekly grouped version updates for GitHub Actions, NuGet and uv. A front's skeleton issue adds its
+  ecosystem there (npm for `src/web`).
 - Each front owns its workflow file (`ci-core.yml`, `ci-ai.yml`, `ci-web.yml`), added by its skeleton issue.
 - Pin every action by full commit SHA with the version in a comment; `permissions: contents: read` unless a job needs
   more; `persist-credentials: false` on checkout.

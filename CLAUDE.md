@@ -67,7 +67,8 @@ human review queue, and accuracy measured before and after fine-tuning. Multi-te
   merge, remove the label and comment the PR link with a short summary of what shipped.
 - Conventional Commits, atomic: one logical change per commit. Commit or push only when the user asks. Never push
   to `main`; merge only with `gh pr merge <n> --merge` (a merge commit; rebase and squash merges are disabled).
-- Commits, PRs, issues, comments and releases are authored by Kauã only: no `Co-authored-by` trailer, no
+- Commits, PRs, issues, comments and releases are authored by Kauã only, except the release and dependency bots of
+  ADR 007 (`github-actions[bot]` through release-please, `dependabot[bot]`): no `Co-authored-by` trailer, no
   `Claude-Session`, no "Generated with Claude Code". The `guard-shell` hook and the CI `attribution` job enforce it.
 - Code, comments, docs, commits, issues and PRs in English.
 - Done = the affected builds and tests ran and passed; prompt, retrieval, model or dataset changes also ran the evals.
