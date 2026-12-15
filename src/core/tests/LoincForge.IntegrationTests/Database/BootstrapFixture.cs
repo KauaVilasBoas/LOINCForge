@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using LoincForge.AppHost;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -20,11 +21,6 @@ public sealed class BootstrapFixture : IAsyncLifetime
     /// <summary>The explicit opt-out that skips these tests on a machine without Docker.</summary>
     public const string SkipVariable = "LOINCFORGE_SKIP_DOCKER_TESTS";
 
-    /// <summary>The image the AppHost runs.</summary>
-    public const string Image = "pgvector/pgvector:1.0.0-pg18";
-
-    public const string Database = "loincforge";
-
     public const string InitScript = "/docker-entrypoint-initdb.d/01-roles-and-schemas.sh";
 
     /// <summary>
@@ -38,17 +34,7 @@ public sealed class BootstrapFixture : IAsyncLifetime
 
     public const string SampleSequence = $"{SampleTable}_id_seq";
 
-    /// <summary>Every role the bootstrap creates, as <c>deploy/postgres/README.md</c> lists them.</summary>
-    public static readonly string[] Roles =
-    [
-        Role.CoreOwner,
-        Role.AppCore,
-        Role.AiOwner,
-        Role.AppAi,
-        Role.TerminologyLoader,
-    ];
-
-    private readonly Dictionary<string, string> passwords = Roles.ToDictionary(
+    private readonly Dictionary<string, string> passwords = DatabaseBootstrap.Roles.ToDictionary(
         role => role,
         _ => RandomPassword()
     );
@@ -68,12 +54,15 @@ public sealed class BootstrapFixture : IAsyncLifetime
 
         try
         {
-            container = new PostgreSqlBuilder(Image)
-                .WithDatabase(Database)
+            container = new PostgreSqlBuilder(DatabaseBootstrap.Image)
+                .WithDatabase(DatabaseBootstrap.Database)
                 .WithUsername("postgres")
                 .WithPassword(RandomPassword())
                 .WithEnvironment(
-                    passwords.ToDictionary(pair => PasswordVariable(pair.Key), pair => pair.Value)
+                    passwords.ToDictionary(
+                        pair => DatabaseBootstrap.PasswordVariable(pair.Key),
+                        pair => pair.Value
+                    )
                 )
                 .WithResourceMapping(
                     DirectoryPath.Of(Path.Combine(AppContext.BaseDirectory, "postgres-init")),
@@ -91,9 +80,9 @@ public sealed class BootstrapFixture : IAsyncLifetime
             return;
         }
 
-        await CreateSampleObjectsAsync(Role.CoreOwner, Schema.Core);
-        await CreateSampleObjectsAsync(Role.AiOwner, Schema.Ai);
-        await CreateSampleObjectsAsync(Role.TerminologyLoader, Schema.Terminology);
+        await CreateSampleObjectsAsync(DatabaseRole.CoreOwner, Schema.Core);
+        await CreateSampleObjectsAsync(DatabaseRole.AiOwner, Schema.Ai);
+        await CreateSampleObjectsAsync(DatabaseRole.TerminologyLoader, Schema.Terminology);
     }
 
     /// <summary>Call first in every test (the test class constructor does).</summary>
@@ -104,9 +93,6 @@ public sealed class BootstrapFixture : IAsyncLifetime
             Assert.Skip(skipReason);
         }
     }
-
-    /// <summary>The environment variable that carries a role's password into the bootstrap.</summary>
-    public static string PasswordVariable(string role) => $"{role.ToUpperInvariant()}_PASSWORD";
 
     public string ConnectionString(string role) =>
         new NpgsqlConnectionStringBuilder(container!.GetConnectionString())
@@ -184,16 +170,6 @@ public sealed class BootstrapFixture : IAsyncLifetime
 
     private static string RandomPassword() =>
         Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
-}
-
-/// <summary>The roles <c>deploy/postgres/init/</c> creates.</summary>
-public static class Role
-{
-    public const string CoreOwner = "core_owner";
-    public const string AppCore = "app_core";
-    public const string AiOwner = "ai_owner";
-    public const string AppAi = "app_ai";
-    public const string TerminologyLoader = "terminology_loader";
 }
 
 /// <summary>The schemas <c>deploy/postgres/init/</c> creates.</summary>

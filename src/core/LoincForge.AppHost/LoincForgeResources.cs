@@ -13,24 +13,11 @@ internal static class LoincForgeResources
     /// <summary>The repository's <c>deploy/</c> folder, relative to this project.</summary>
     private const string DeployDirectory = "../../../deploy";
 
-    /// <summary>The one database, created by <c>deploy/postgres/init</c>.</summary>
-    private const string Database = "loincforge";
-
     /// <summary>
     /// Fixed so the token issuer (<c>http://localhost:8180/realms/loincforge</c>) stays the same
     /// across runs.
     /// </summary>
     private const int KeycloakPort = 8180;
-
-    /// <summary>The roles <c>deploy/postgres/init</c> creates, each with its own password.</summary>
-    private static readonly string[] DatabaseRoles =
-    [
-        "core_owner",
-        "app_core",
-        "ai_owner",
-        "app_ai",
-        "terminology_loader",
-    ];
 
     /// <summary>
     /// Generated on the first run and kept in the AppHost user secrets, so a fresh clone needs no
@@ -57,16 +44,16 @@ internal static class LoincForgeResources
     {
         var postgres = builder
             .AddPostgres("postgres")
-            .WithImage("pgvector/pgvector", "1.0.0-pg18")
+            .WithImage(DatabaseBootstrap.ImageName, DatabaseBootstrap.ImageTag)
             .WithInitFiles($"{DeployDirectory}/postgres/init")
-            .WithEnvironment("POSTGRES_DB", Database);
+            .WithEnvironment("POSTGRES_DB", DatabaseBootstrap.Database);
         // Not WithDataVolume: it mounts /var/lib/postgresql/data, and the PostgreSQL 18 image refuses
         // to start with a mount there; it keeps its data under /var/lib/postgresql/18.
         postgres.WithVolume(VolumeNameGenerator.Generate(postgres, "data"), "/var/lib/postgresql");
-        foreach (var role in DatabaseRoles)
+        foreach (var role in DatabaseBootstrap.Roles)
         {
             postgres.WithEnvironment(
-                $"{role.ToUpperInvariant()}_PASSWORD",
+                DatabaseBootstrap.PasswordVariable(role),
                 builder.AddGeneratedSecret($"{role.Replace('_', '-')}-password")
             );
         }

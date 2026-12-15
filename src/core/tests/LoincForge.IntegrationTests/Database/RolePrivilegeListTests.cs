@@ -1,3 +1,4 @@
+using LoincForge.AppHost;
 using Xunit;
 
 namespace LoincForge.IntegrationTests.Database;
@@ -11,7 +12,7 @@ namespace LoincForge.IntegrationTests.Database;
 [Collection(BootstrapCollection.Name)]
 public sealed class RolePrivilegeListTests
 {
-    private const string Database = BootstrapFixture.Database;
+    private const string Database = DatabaseBootstrap.Database;
 
     // Every privilege of each kind of object (PostgreSQL 18), so none can be granted unnoticed. Schemas
     // and objects are read from the catalogs, so a new one shows up too; pgvector's own objects in
@@ -76,15 +77,15 @@ public sealed class RolePrivilegeListTests
         "super=f inherit=t createrole=f createdb=f login=t replication=f bypassrls=f connlimit=-1 validuntil=none";
 
     private static readonly string RoleArray =
-        $"ARRAY[{string.Join(", ", BootstrapFixture.Roles.Select(role => $"'{role}'"))}]";
+        $"ARRAY[{string.Join(", ", DatabaseBootstrap.Roles.Select(role => $"'{role}'"))}]";
 
     private static readonly Dictionary<string, string[]> Expected = new()
     {
-        [Role.CoreOwner] = OwnerOf(Schema.Core),
-        [Role.AppCore] = RuntimeRoleOf(Schema.Core),
-        [Role.AiOwner] = OwnerOf(Schema.Ai),
-        [Role.AppAi] = RuntimeRoleOf(Schema.Ai),
-        [Role.TerminologyLoader] = OwnerOf(Schema.Terminology),
+        [DatabaseRole.CoreOwner] = OwnerOf(Schema.Core),
+        [DatabaseRole.AppCore] = RuntimeRoleOf(Schema.Core),
+        [DatabaseRole.AiOwner] = OwnerOf(Schema.Ai),
+        [DatabaseRole.AppAi] = RuntimeRoleOf(Schema.Ai),
+        [DatabaseRole.TerminologyLoader] = OwnerOf(Schema.Terminology),
     };
 
     private readonly BootstrapFixture db;
@@ -95,7 +96,7 @@ public sealed class RolePrivilegeListTests
         this.db = db;
     }
 
-    public static TheoryData<string> AllRoles => new(BootstrapFixture.Roles);
+    public static TheoryData<string> AllRoles => new(DatabaseBootstrap.Roles);
 
     [Theory]
     [MemberData(nameof(AllRoles))]
@@ -121,7 +122,7 @@ public sealed class RolePrivilegeListTests
     public async Task No_bootstrap_role_belongs_to_a_role_or_has_members()
     {
         var memberships = await db.ListAsync(
-            Role.AppCore,
+            DatabaseRole.AppCore,
             $"""
             SELECT format('%s member of %s', member::regrole, roleid::regrole) FROM pg_auth_members
             WHERE member::regrole::text = ANY({RoleArray}) OR roleid::regrole::text = ANY({RoleArray})
@@ -135,11 +136,11 @@ public sealed class RolePrivilegeListTests
     public async Task The_only_roles_besides_PostgreSQLs_own_are_the_superuser_and_the_bootstrap_roles()
     {
         var roles = await db.ListAsync(
-            Role.AppCore,
+            DatabaseRole.AppCore,
             "SELECT rolname::text FROM pg_roles WHERE rolname !~ '^pg_'"
         );
 
-        AssertSameLines(["postgres", .. BootstrapFixture.Roles], roles);
+        AssertSameLines(["postgres", .. DatabaseBootstrap.Roles], roles);
     }
 
     // A setting on the database or a role (ALTER DATABASE/ROLE ... SET) applies to every session,
@@ -148,7 +149,7 @@ public sealed class RolePrivilegeListTests
     public async Task Neither_the_database_nor_a_bootstrap_role_has_settings()
     {
         var settings = await db.ListAsync(
-            Role.AppCore,
+            DatabaseRole.AppCore,
             $"""
             SELECT format('%s %s %s', coalesce(r.rolname, '*'), coalesce(d.datname, '*'), s.setconfig)
             FROM pg_db_role_setting s

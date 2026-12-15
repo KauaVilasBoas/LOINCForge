@@ -8,6 +8,13 @@
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The image, database, roles and password variables the AppHost uses, so the two never diverge. -->
+    <Compile
+      Include="..\..\LoincForge.AppHost\DatabaseBootstrap.cs"
+      Link="Database\DatabaseBootstrap.cs"
+    />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The same bootstrap the AppHost mounts, copied next to the tests for the container. -->
     <None
       Include="..\..\..\..\deploy\postgres\init\**"
