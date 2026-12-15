@@ -1,0 +1,62 @@
+{
+  "vhosts": [{ "name": "/" }],
+  "users": [
+    {
+      "name": "loincforge-core",
+      "password_hash": "",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
+    },
+    {
+      "name": "loincforge-ai",
+      "password_hash": "",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
+    }
+  ],
+  "permissions": [
+    {
+      "user": "loincforge-core",
+      "vhost": "/",
+      "configure": "^$",
+      "write": "^loincforge\\.events$",
+      "read": "^$"
+    },
+    {
+      "user": "loincforge-ai",
+      "vhost": "/",
+      "configure": "^$",
+      "write": "^loincforge\\.events$",
+      "read": "^$"
+    }
+  ],
+  "topic_permissions": [
+    {
+      "user": "loincforge-core",
+      "vhost": "/",
+      "exchange": "loincforge.events",
+      "write": "^$",
+      "read": "^$"
+    },
+    {
+      "user": "loincforge-ai",
+      "vhost": "/",
+      "exchange": "loincforge.events",
+      "write": "^$",
+      "read": "^$"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "loincforge.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [],
+  "bindings": []
+}
