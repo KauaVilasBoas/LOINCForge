@@ -20,6 +20,12 @@ internal static class LoincForgeResources
     private const int KeycloakPort = 8180;
 
     /// <summary>
+    /// 32 letters and digits, about 190 bits: nobody guesses a generated password, and it still fits
+    /// a connection string or URI unescaped.
+    /// </summary>
+    private const int GeneratedSecretLength = 32;
+
+    /// <summary>
     /// Generated on the first run and kept in the AppHost user secrets, so a fresh clone needs no
     /// setup. Letters and digits only: the values go unescaped into connection strings and URIs.
     /// </summary>
@@ -29,7 +35,7 @@ internal static class LoincForgeResources
     ) =>
         builder.AddParameter(
             name,
-            new GenerateParameterDefault { MinLength = 32, Special = false },
+            new GenerateParameterDefault { MinLength = GeneratedSecretLength, Special = false },
             secret: true,
             persist: true
         );
@@ -98,28 +104,44 @@ internal static class LoincForgeResources
             // outside Docker (no bind mount). The broker keeps the users in its data volume.
             .WithContainerFiles(BrokerDefinitions.Directory, async (_, cancellationToken) =>
                 [
-                    new ContainerFile
-                    {
-                        Name = BrokerDefinitions.FileName,
-                        Contents = BrokerDefinitions.Complete(
-                            await File.ReadAllTextAsync(
-                                Path.Combine(deploy, BrokerDefinitions.FileName),
-                                cancellationToken
-                            ),
-                            await ValueOf(corePassword, cancellationToken),
-                            await ValueOf(aiPassword, cancellationToken),
-                            await rabbitmq.Resource.UserNameReference.GetValueAsync(
-                                cancellationToken
-                            )
-                                ?? throw new InvalidOperationException(
-                                    "The broker has no user name."
-                                ),
-                            await ValueOf(adminPassword, cancellationToken)
-                        ),
-                    },
+                    await CompletedDefinitionsFile(
+                        deploy,
+                        adminUser,
+                        adminPassword,
+                        corePassword,
+                        aiPassword,
+                        cancellationToken
+                    ),
                 ]
             );
     }
+
+    /// <summary>
+    /// <c>deploy/rabbitmq/definitions.json</c> with each service user's hash and the administrator,
+    /// as the broker imports it.
+    /// </summary>
+    private static async Task<ContainerFile> CompletedDefinitionsFile(
+        string deploy,
+        IResourceBuilder<ParameterResource> adminUser,
+        IResourceBuilder<ParameterResource> adminPassword,
+        IResourceBuilder<ParameterResource> corePassword,
+        IResourceBuilder<ParameterResource> aiPassword,
+        CancellationToken cancellationToken
+    ) =>
+        new()
+        {
+            Name = BrokerDefinitions.FileName,
+            Contents = BrokerDefinitions.Complete(
+                await File.ReadAllTextAsync(
+                    Path.Combine(deploy, BrokerDefinitions.FileName),
+                    cancellationToken
+                ),
+                await ValueOf(corePassword, cancellationToken),
+                await ValueOf(aiPassword, cancellationToken),
+                await ValueOf(adminUser, cancellationToken),
+                await ValueOf(adminPassword, cancellationToken)
+            ),
+        };
 
     /// <summary>
     /// Keycloak with the dev realm (<c>deploy/keycloak/README.md</c>), imported on every start, no

@@ -30,20 +30,32 @@ public sealed class BrokerDefinitionsTests
     }
 
     [Fact]
-    public void An_administrator_with_every_permission_is_added_and_the_service_permissions_stay()
+    public void An_administrator_with_every_permission_is_added()
     {
         var root = Complete();
 
         var admin = User(root["users"]!.AsArray(), AdminUser);
         AssertHashOf(AdminPassword, admin);
         Assert.Equal("administrator", (string?)admin["tags"]![0]);
-        var permissions = root["permissions"]!.AsArray();
-        var adminPermission = permissions.Single(p => (string?)p!["user"] == AdminUser)!;
-        Assert.Equal(".*", (string?)adminPermission["configure"]);
-        Assert.Equal(".*", (string?)adminPermission["write"]);
-        Assert.Equal(".*", (string?)adminPermission["read"]);
-        Assert.All(permissions.Where(p => (string?)p!["user"] != AdminUser), p =>
-            Assert.Equal("^$", (string?)p!["configure"])
+        var permission = root["permissions"]!
+            .AsArray()
+            .Single(p => (string?)p!["user"] == AdminUser)!;
+        Assert.Equal(".*", (string?)permission["configure"]);
+        Assert.Equal(".*", (string?)permission["write"]);
+        Assert.Equal(".*", (string?)permission["read"]);
+    }
+
+    [Theory]
+    [InlineData("permissions")]
+    [InlineData("topic_permissions")]
+    public void The_service_users_keep_the_permissions_of_the_file(string section)
+    {
+        var file = JsonNode.Parse(Definitions)![section]!;
+        var completed = Complete()[section]!.AsArray().Where(p => (string?)p!["user"] != AdminUser);
+
+        Assert.True(
+            JsonNode.DeepEquals(file, new JsonArray([.. completed.Select(p => p!.DeepClone())])),
+            $"The completed {section} of the service users differ from the file."
         );
     }
 

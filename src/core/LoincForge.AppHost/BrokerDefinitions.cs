@@ -26,6 +26,11 @@ internal static class BrokerDefinitions
     public const string ConfigFileName = "90-loincforge.conf";
 
     private const string HashingAlgorithm = "rabbit_password_hashing_sha256";
+    private const string AdministratorTag = "administrator";
+    private const string VirtualHost = "/";
+
+    /// <summary>A permission pattern that matches every resource.</summary>
+    private const string Everything = ".*";
     private const int SaltBytes = 4;
 
     /// <summary>
@@ -45,28 +50,35 @@ internal static class BrokerDefinitions
         var users = root["users"]!.AsArray();
         SetPassword(users, CoreUser, corePassword);
         SetPassword(users, AiUser, aiPassword);
-        users.Add(
-            new JsonObject
-            {
-                ["name"] = adminUser,
-                ["password_hash"] = Hash(adminPassword),
-                ["hashing_algorithm"] = HashingAlgorithm,
-                ["tags"] = new JsonArray("administrator"),
-            }
-        );
+        AddAdministrator(root, adminUser, adminPassword);
+        return root.ToJsonString();
+    }
+
+    private static void AddAdministrator(JsonObject root, string name, string password)
+    {
+        root["users"]!
+            .AsArray()
+            .Add(
+                new JsonObject
+                {
+                    ["name"] = name,
+                    ["password_hash"] = Hash(password),
+                    ["hashing_algorithm"] = HashingAlgorithm,
+                    ["tags"] = new JsonArray(AdministratorTag),
+                }
+            );
         root["permissions"]!
             .AsArray()
             .Add(
                 new JsonObject
                 {
-                    ["user"] = adminUser,
-                    ["vhost"] = "/",
-                    ["configure"] = ".*",
-                    ["write"] = ".*",
-                    ["read"] = ".*",
+                    ["user"] = name,
+                    ["vhost"] = VirtualHost,
+                    ["configure"] = Everything,
+                    ["write"] = Everything,
+                    ["read"] = Everything,
                 }
             );
-        return root.ToJsonString();
     }
 
     private static void SetPassword(JsonArray users, string name, string password)
