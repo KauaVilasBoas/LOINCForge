@@ -28,7 +28,8 @@ updates:
         patterns: ["*"]
     # Packages that ship with the .NET runtime stay on its major: the 10.0 line in Directory.Packages.props. A runtime
     # upgrade is its own issue. A runtime-aligned family added there (Microsoft.AspNetCore.*,
-    # Microsoft.EntityFrameworkCore*) gets its pattern here.
+    # Microsoft.EntityFrameworkCore*, and Npgsql.EntityFrameworkCore.PostgreSQL, which follows the EF Core major) gets
+    # its pattern here.
     ignore:
       - dependency-name: Microsoft.Extensions.*
         update-types: ["version-update:semver-major"]
