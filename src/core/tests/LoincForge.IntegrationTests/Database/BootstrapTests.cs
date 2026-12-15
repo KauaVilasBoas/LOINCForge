@@ -77,48 +77,60 @@ public sealed class BootstrapTests
     }
 
     [Theory]
-    [InlineData(Role.AppCore, "INSERT INTO terminology.sample VALUES (2)")]
-    [InlineData(Role.AppCore, "UPDATE terminology.sample SET id = 2")]
-    [InlineData(Role.AppCore, "DELETE FROM terminology.sample")]
-    [InlineData(Role.AppCore, "TRUNCATE terminology.sample")]
-    [InlineData(Role.AppAi, "INSERT INTO terminology.sample VALUES (2)")]
-    [InlineData(Role.AppAi, "UPDATE terminology.sample SET id = 2")]
-    [InlineData(Role.AppAi, "DELETE FROM terminology.sample")]
-    [InlineData(Role.AppAi, "TRUNCATE terminology.sample")]
+    [InlineData(
+        Role.AppCore,
+        $"INSERT INTO {Schema.Terminology}.{BootstrapFixture.SampleTable} VALUES (2)"
+    )]
+    [InlineData(
+        Role.AppCore,
+        $"UPDATE {Schema.Terminology}.{BootstrapFixture.SampleTable} SET id = 2"
+    )]
+    [InlineData(Role.AppCore, $"DELETE FROM {Schema.Terminology}.{BootstrapFixture.SampleTable}")]
+    [InlineData(Role.AppCore, $"TRUNCATE {Schema.Terminology}.{BootstrapFixture.SampleTable}")]
+    [InlineData(
+        Role.AppAi,
+        $"INSERT INTO {Schema.Terminology}.{BootstrapFixture.SampleTable} VALUES (2)"
+    )]
+    [InlineData(
+        Role.AppAi,
+        $"UPDATE {Schema.Terminology}.{BootstrapFixture.SampleTable} SET id = 2"
+    )]
+    [InlineData(Role.AppAi, $"DELETE FROM {Schema.Terminology}.{BootstrapFixture.SampleTable}")]
+    [InlineData(Role.AppAi, $"TRUNCATE {Schema.Terminology}.{BootstrapFixture.SampleTable}")]
     public Task A_runtime_role_cannot_write_terminology(string role, string sql) =>
         DeniedAsync(role, sql);
 
     // TRUNCATE ignores RLS: a runtime role that had it could empty every tenant's rows at once.
     [Theory]
-    [InlineData(Role.AppCore, "TRUNCATE core.sample")]
-    [InlineData(Role.AppAi, "TRUNCATE ai.sample")]
+    [InlineData(Role.AppCore, $"TRUNCATE {Schema.Core}.{BootstrapFixture.SampleTable}")]
+    [InlineData(Role.AppAi, $"TRUNCATE {Schema.Ai}.{BootstrapFixture.SampleTable}")]
     public Task A_runtime_role_cannot_truncate_its_own_tables(string role, string sql) =>
         DeniedAsync(role, sql);
 
     [Theory]
-    [InlineData(Role.AppCore, "SELECT * FROM ai.sample")]
-    [InlineData(Role.AppCore, "INSERT INTO ai.sample VALUES (2)")]
-    [InlineData(Role.AppAi, "SELECT * FROM core.sample")]
-    [InlineData(Role.AppAi, "INSERT INTO core.sample VALUES (2)")]
+    [InlineData(Role.AppCore, $"SELECT * FROM {Schema.Ai}.{BootstrapFixture.SampleTable}")]
+    [InlineData(Role.AppCore, $"INSERT INTO {Schema.Ai}.{BootstrapFixture.SampleTable} VALUES (2)")]
+    [InlineData(Role.AppAi, $"SELECT * FROM {Schema.Core}.{BootstrapFixture.SampleTable}")]
+    [InlineData(Role.AppAi, $"INSERT INTO {Schema.Core}.{BootstrapFixture.SampleTable} VALUES (2)")]
     public Task A_runtime_role_cannot_reach_the_other_services_schema(string role, string sql) =>
         DeniedAsync(role, sql);
 
     [Theory]
-    [InlineData(Role.AppCore, "SELECT core.sample_function()")]
-    [InlineData(Role.AppCore, "SELECT terminology.sample_function()")]
-    [InlineData(Role.AppAi, "SELECT ai.sample_function()")]
-    [InlineData(Role.AppAi, "SELECT terminology.sample_function()")]
+    [InlineData(Role.AppCore, $"SELECT {Schema.Core}.{BootstrapFixture.SampleFunction}()")]
+    [InlineData(Role.AppCore, $"SELECT {Schema.Terminology}.{BootstrapFixture.SampleFunction}()")]
+    [InlineData(Role.AppAi, $"SELECT {Schema.Ai}.{BootstrapFixture.SampleFunction}()")]
+    [InlineData(Role.AppAi, $"SELECT {Schema.Terminology}.{BootstrapFixture.SampleFunction}()")]
     public Task A_runtime_role_cannot_run_a_function_nobody_granted_it(string role, string sql) =>
         DeniedAsync(role, sql);
 
     // Only the owners create objects: the runtime roles get no CREATE, not even in their own schema.
     [Theory]
-    [InlineData(Role.AppCore, "CREATE TABLE core.scratch (id integer)")]
-    [InlineData(Role.AppCore, "CREATE TABLE terminology.scratch (id integer)")]
+    [InlineData(Role.AppCore, $"CREATE TABLE {Schema.Core}.scratch (id integer)")]
+    [InlineData(Role.AppCore, $"CREATE TABLE {Schema.Terminology}.scratch (id integer)")]
     [InlineData(Role.AppCore, "CREATE TABLE public.scratch (id integer)")]
     [InlineData(Role.AppCore, "CREATE TEMPORARY TABLE scratch (id integer)")]
-    [InlineData(Role.AppAi, "CREATE TABLE ai.scratch (id integer)")]
-    [InlineData(Role.AppAi, "CREATE TABLE terminology.scratch (id integer)")]
+    [InlineData(Role.AppAi, $"CREATE TABLE {Schema.Ai}.scratch (id integer)")]
+    [InlineData(Role.AppAi, $"CREATE TABLE {Schema.Terminology}.scratch (id integer)")]
     [InlineData(Role.AppAi, "CREATE TABLE public.scratch (id integer)")]
     [InlineData(Role.AppAi, "CREATE TEMPORARY TABLE scratch (id integer)")]
     public Task A_runtime_role_cannot_create_tables(string role, string sql) =>

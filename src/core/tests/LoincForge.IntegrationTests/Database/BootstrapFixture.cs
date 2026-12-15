@@ -36,7 +36,7 @@ public sealed class BootstrapFixture : IAsyncLifetime
 
     public const string SampleFunction = "sample_function";
 
-    public const string SampleSequence = "sample_id_seq";
+    public const string SampleSequence = $"{SampleTable}_id_seq";
 
     /// <summary>Every role the bootstrap creates, as <c>deploy/postgres/README.md</c> lists them.</summary>
     public static readonly string[] Roles =
