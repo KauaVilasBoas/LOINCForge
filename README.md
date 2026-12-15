@@ -39,19 +39,27 @@
 
 ## What is this?
 
-Every laboratory names the same test its own way: "GLIC JEJUM", "Glicose basal", "FBG". Hospitals, insurers,
-national health networks and public health surveillance need each result coded in LOINC, the international code
-system for lab tests and observations, and delivered as FHIR resources. Today that mapping is mostly manual:
+Every laboratory names the same test its own way: "GLIC JEJUM", "Glicose basal", "FBG". National health networks
+and public health surveillance need each result coded in LOINC, the international code system for lab tests and
+observations, and delivered in standard messages such as FHIR resources. Today that mapping is mostly manual:
 
-- Regenstrief's own mapping tool, RELMA, is free and maps one local term at a time. In one deployment, 11% to 27% of
-  a site's tests still had to be mapped by hand ([PMC4832593](https://pmc.ncbi.nlm.nih.gov/articles/PMC4832593)).
-- In an analysis of 7 million electronic lab reports sent to US public health, fewer than 20% carried a LOINC code
-  ([PMC9277627](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277627)).
+- Regenstrief's own mapping tool, RELMA, is a free Windows application, now in maintenance mode
+  ([LOINC](https://loinc.org/mapping)). In a CDC and Indian Health Service pilot at five facilities, an automated tool
+  mapped 63% to 76% of local tests, and 11% to 27% still had to be mapped by hand
+  ([PMC1479929](https://pmc.ncbi.nlm.nih.gov/articles/PMC1479929)).
+- In 7 million electronic lab reports sent to health departments in two US states, fewer than 20% carried a LOINC
+  code for the test or a SNOMED CT code for the result ([PMC4832593](https://pmc.ncbi.nlm.nih.gov/articles/PMC4832593)).
 - In the US, LOINC is the vocabulary for laboratory data in USCDI
-  ([ONC ISA](https://isp.healthit.gov/uscdi-data-class/laboratory?page=1)). In Brazil, LOINC is a national standard,
-  and the national health data network (RNDS) receives lab results as FHIR resources coded in LOINC; its lab result
-  model is being extended from COVID-19 to any lab test
-  ([Ministry of Health](https://www.gov.br/saude/pt-br/centrais-de-conteudo/apresentacoes/2025/modelos-informacionais-do-rel-rac-e-teleinterconculta.pdf)).
+  ([ONC ISA](https://isp.healthit.gov/uscdi-data-class/laboratory?page=1)) and for lab results reported to public
+  health ([ONC](https://www.healthit.gov/test-method/transmission-public-health-agencies-reportable-laboratory-tests-and-valueresults)).
+  In Brazil, since September 2025 every lab result in the country must follow the national lab result model and be
+  sent to the national health data network (RNDS), with the result coded according to LOINC or the public lab
+  system's (GAL) coding
+  ([Portaria GM/MS 8.276/2025](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt8276_01_10_2025.html)). The
+  Ministry of Health still calls that coverage partial
+  ([work plan](https://www.gov.br/saude/pt-br/acesso-a-informacao/licitacoes-e-contratos/termos-de-cooperacao/2024/act-no-14-2024-seidigi/plano-de-trabalho-aditivo)).
+
+Buyers, triggers and the tools that exist today are researched in [`docs/research/market.md`](docs/research/market.md).
 
 LOINCForge takes a lab's test catalog (local name, specimen, unit, method) and returns, for each test, ranked LOINC
 candidates with a calibrated confidence and the reason for each match, axis by axis. Matches that pass the lab's
