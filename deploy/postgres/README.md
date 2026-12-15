@@ -50,6 +50,11 @@ sets `log_min_error_statement = panic`, `log_statement = 'none'` and `log_min_du
 session, so no `CREATE ROLE` text, password included, reaches the server log, failed or not, whatever the server's
 own logging settings. The tests generate random values per run.
 
+The AppHost hands the passwords to the container as environment variables, so they stay in the container's
+configuration while it exists: `docker inspect` shows them, and the Aspire dashboard shows them masked. That is
+accepted for local development: whoever can run `docker inspect` already controls the container (`docker exec` as
+root, the data volume), so the environment gives away nothing that Docker access does not.
+
 ## Local data and reset
 
 The AppHost generates every password on the first run (`core-owner-password`, `app-core-password`,

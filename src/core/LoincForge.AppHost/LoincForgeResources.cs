@@ -107,7 +107,8 @@ internal static class LoincForgeResources
                     },
                 ]
             )
-            // Written into the container when it is created: the hashes never reach the host's disk.
+            // Written into the container when it is created: never in the repository or in a host file
+            // outside Docker (no bind mount). The broker keeps the users in its data volume.
             .WithContainerFiles(BrokerDefinitions.Directory, async (_, cancellationToken) =>
                 [
                     new ContainerFile
