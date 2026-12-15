@@ -7,16 +7,16 @@ already holds.
 
 | User | Configure | Write | Read | Topic write on `loincforge.events` |
 |---|---|---|---|---|
-| `loincforge-core` | nothing | `loincforge.events` | nothing | nothing yet |
-| `loincforge-ai` | nothing | `loincforge.events` | nothing | nothing yet |
+| `loincforge-core` | nothing | `loincforge.events` | nothing | only the empty key (`^$`) |
+| `loincforge-ai` | nothing | `loincforge.events` | nothing | only the empty key (`^$`) |
 
 The services declare nothing. A user allowed to declare an exchange could bind it into `loincforge.events` and
 publish any routing key through it, so declaring stays with the broker.
 
 There are no queues or routing keys yet: they come with the first message contract in `src/shared/contracts`. Until
-then the topic permissions allow no routing key, so neither service can publish. The pull request that adds a
-contract adds its queues, dead-letter queues and bindings here, opens each user's read permission to its own queues
-and its topic write permission to its own routing keys.
+then the topic permissions allow only the empty routing key, which no binding uses, so a message published today is
+dropped. The pull request that adds a contract adds its queues, dead-letter queues and bindings here, opens each
+user's read permission to its own queues and its topic write permission to its own routing keys.
 
 ## Passwords
 
