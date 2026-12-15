@@ -58,6 +58,44 @@ public sealed class LayerDependencyTests
     public void Infrastructure_does_not_depend_on_Api() =>
         AssertNoDependency(typeof(Infrastructure.AssemblyMarker).Assembly, "LoincForge.Api");
 
+    // The hosting code stays at the edge: only the Api uses ServiceDefaults, nothing uses the AppHost,
+    // and no inner layer takes Aspire or OpenTelemetry. Checked on the compiled references, which name
+    // every assembly a layer actually uses.
+    [Theory]
+    [InlineData("Domain")]
+    [InlineData("Application")]
+    [InlineData("Infrastructure")]
+    public void An_inner_layer_references_no_hosting_assembly(string layer)
+    {
+        var references = InnerLayers[layer]
+            .GetReferencedAssemblies()
+            .Select(reference => reference.Name!)
+            .Where(name =>
+                HostingAssemblies.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal))
+            )
+            .ToList();
+
+        Assert.True(
+            references.Count == 0,
+            $"LoincForge.{layer} references {string.Join(", ", references)}"
+        );
+    }
+
+    private static readonly string[] HostingAssemblies =
+    [
+        "LoincForge.ServiceDefaults",
+        "LoincForge.AppHost",
+        "Aspire.",
+        "OpenTelemetry",
+    ];
+
+    private static readonly Dictionary<string, Assembly> InnerLayers = new()
+    {
+        ["Domain"] = typeof(Domain.AssemblyMarker).Assembly,
+        ["Application"] = typeof(Application.AssemblyMarker).Assembly,
+        ["Infrastructure"] = typeof(Infrastructure.AssemblyMarker).Assembly,
+    };
+
     private static void AssertNoDependency(Assembly assembly, params string[] forbidden)
     {
         var result = Types

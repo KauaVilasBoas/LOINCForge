@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="..\LoincForge.Application\LoincForge.Application.csproj" />
     <ProjectReference Include="..\LoincForge.Infrastructure\LoincForge.Infrastructure.csproj" />
+    <ProjectReference Include="..\LoincForge.ServiceDefaults\LoincForge.ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>

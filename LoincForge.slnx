@@ -2,13 +2,16 @@
   <Folder Name="/src/" />
   <Folder Name="/src/core/">
     <Project Path="src/core/LoincForge.Api/LoincForge.Api.csproj" />
+    <Project Path="src/core/LoincForge.AppHost/LoincForge.AppHost.csproj" />
     <Project Path="src/core/LoincForge.Application/LoincForge.Application.csproj" />
     <Project Path="src/core/LoincForge.BuildingBlocks/LoincForge.BuildingBlocks.csproj" />
     <Project Path="src/core/LoincForge.Domain/LoincForge.Domain.csproj" />
     <Project Path="src/core/LoincForge.Infrastructure/LoincForge.Infrastructure.csproj" />
+    <Project Path="src/core/LoincForge.ServiceDefaults/LoincForge.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/src/core/tests/">
     <Project Path="src/core/tests/LoincForge.ArchitectureTests/LoincForge.ArchitectureTests.csproj" />
+    <Project Path="src/core/tests/LoincForge.IntegrationTests/LoincForge.IntegrationTests.csproj" />
     <Project Path="src/core/tests/LoincForge.UnitTests/LoincForge.UnitTests.csproj" />
   </Folder>
 </Solution>

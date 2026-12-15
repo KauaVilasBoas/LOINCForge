@@ -1,0 +1,3 @@
+# Configuration files copied into Linux containers: a CRLF checkout on Windows would put a carriage return
+# at the end of every value. (Shell scripts and JSON are LF through the root .gitattributes.)
+*.conf text eol=lf

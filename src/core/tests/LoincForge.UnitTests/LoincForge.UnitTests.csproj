@@ -9,4 +9,22 @@
   <ItemGroup>
     <ProjectReference Include="..\..\LoincForge.BuildingBlocks\LoincForge.BuildingBlocks.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- How the AppHost completes the broker definitions, tested against the real file. -->
+    <Compile
+      Include="..\..\LoincForge.AppHost\BrokerDefinitions.cs"
+      Link="AppHost\BrokerDefinitions.cs"
+    />
+    <None
+      Include="..\..\..\..\deploy\rabbitmq\definitions.json"
+      Link="rabbitmq\definitions.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+    <!-- The dev realm, for what it promises about tenant_id. -->
+    <None
+      Include="..\..\..\..\deploy\keycloak\loincforge-realm.json"
+      Link="keycloak\loincforge-realm.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Generated passwords live here (dotnet user-secrets), never in a file of the repository. -->
+    <UserSecretsId>bd8f5fb7-db90-47da-b13a-d411264501d6</UserSecretsId>
+    <!-- Aspire 17 takes the DCP and the dashboard from the Aspire CLI bundle. The build and dotnet run fetch the
+         CLI version paired with Aspire.Hosting.AppHost through dnx, so nothing is installed by hand. -->
+    <AspireCliInvocationMode>DnxPinned</AspireCliInvocationMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <PackageReference Include="Aspire.Hosting.Keycloak" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" />
+  </ItemGroup>
+</Project>
