@@ -1,10 +1,11 @@
 # Keycloak realm (local development only)
 
 `loincforge-realm.json` is imported by the AppHost on every start. Keycloak runs at `http://localhost:8180`, a fixed
-port so the token issuer `http://localhost:8180/realms/loincforge` stays the same across runs. It has no data volume,
-so the file is the whole state: edit it and restart the AppHost. The admin console login is `admin` with the
-`keycloak-password` parameter, generated on the first run and kept in the AppHost user secrets (the Aspire dashboard
-shows it on the Keycloak resource).
+port, and `KC_HOSTNAME` pins the token issuer to `http://localhost:8180/realms/loincforge` whatever host name a client
+uses (`127.0.0.1` included). The port listens only on the loopback interface (127.0.0.1 and ::1), since the demo
+password below is public. Keycloak has no data volume, so the file is the whole state: edit it and restart the
+AppHost. The admin console login is `admin` with the `keycloak-password` parameter, generated on the first run and kept
+in the AppHost user secrets (the Aspire dashboard shows it on the Keycloak resource).
 
 ## Tenants
 

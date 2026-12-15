@@ -4,8 +4,9 @@ Business logic and the only public entry point: tenants, catalogs, mapping, revi
 `area: core`.
 
 Status: skeleton. BuildingBlocks (dispatcher, `Result`), empty Domain, Application, Infrastructure and Api projects,
-unit, architecture and integration tests; the integration tests prove the database bootstrap in `deploy/postgres`.
-Migrations come with the tenancy issue (#10).
+the Aspire AppHost (PostgreSQL, RabbitMQ, Keycloak and the Api) and ServiceDefaults, unit, architecture and integration
+tests; the integration tests prove the database bootstrap in `deploy/postgres`. Migrations come with the tenancy issue
+(#10).
 
 ## Target layout
 
@@ -80,5 +81,13 @@ From the repo root (CI: `.github/workflows/ci-core.yml`):
   `deploy/postgres/init/`, connected as the real roles. Needs Docker: without it the tests fail. Only
   `LOINCFORGE_SKIP_DOCKER_TESTS=1` skips them, and a run with skipped integration tests is not done. A change to
   `deploy/postgres/` runs `ci-core.yml` too.
+- `dotnet run --project src/core/LoincForge.AppHost`: the local environment, with Docker running. Aspire 17 takes the
+  DCP and the dashboard from the Aspire CLI bundle: the first build fetches `Aspire.Cli` (the version paired with
+  `Aspire.Hosting.AppHost`) through `dnx` (`AspireCliInvocationMode=DnxPinned`), so nothing is installed by hand. The
+  default `https` profile trusts the dev certificate on the first run; `--launch-profile http` skips it. Every
+  password is generated on the first run into the AppHost user secrets; never read or print them. Reset:
+  `deploy/postgres/README.md`, `deploy/rabbitmq/README.md`.
+- AppHost resources: `AddDotnetProject` with the project path (Aspire 17 made `AddProject<T>` obsolete); a new
+  password is a generated parameter (`AddGeneratedSecret`), never a value in a file.
 - `dotnet tool restore`, then `dotnet csharpier check .` (or `format .`)
 - Packages: versions only in `Directory.Packages.props`; a project's `PackageReference` has no `Version`.

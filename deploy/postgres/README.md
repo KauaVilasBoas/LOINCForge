@@ -49,10 +49,12 @@ server log. The tests generate random values per run.
 
 ## Local data and reset
 
-The AppHost generates every password on the first run and keeps it in its user secrets; the data lives in a Docker
-volume whose name starts with `loincforge.apphost-` and ends with `-postgres-data` (`docker volume ls`). The script
-never runs again on an existing volume, so a change to `init/` needs a new volume, and the volume and the passwords
-go together:
+The AppHost generates every password on the first run (`core-owner-password`, `app-core-password`,
+`ai-owner-password`, `app-ai-password`, `terminology-loader-password`) and keeps it in its user secrets; the data lives
+in a Docker volume whose name starts with `loincforge.apphost-` and ends with `-postgres-data` (`docker volume ls`),
+mounted at `/var/lib/postgresql` because the PostgreSQL 18 image keeps its data under `/var/lib/postgresql/18`. The
+script never runs again on an existing volume, so a change to `init/` needs a new volume, and the volume and the
+passwords go together:
 
 1. Stop the AppHost.
 2. `docker volume rm <the postgres-data volume>`.

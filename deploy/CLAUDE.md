@@ -5,7 +5,8 @@ cloud target is decided later by an ADR; until then everything runs locally thro
 label: `area: infra`.
 
 Status: PostgreSQL bootstrap (`postgres/init/`), Keycloak dev realm (`keycloak/`) and RabbitMQ definitions
-(`rabbitmq/`). Each folder's `README.md` lists its roles or users and how to reset it.
+(`rabbitmq/`), started by the AppHost: `dotnet run --project src/core/LoincForge.AppHost` (Docker running). Each
+folder's `README.md` lists its roles or users and how to reset it.
 
 ## Rules
 

@@ -24,9 +24,11 @@ The file holds none: each service user's `password_hash` is empty, so nobody can
 starts the broker fills in the hashes (RabbitMQ's salted SHA-256) and adds an administrator, since a new broker that
 imports definitions creates no default user.
 
-- Locally, the AppHost does this when it creates the container: it generates the administrator's password (used only
-  by its health check) and one password per service user, keeps them in its user secrets, and writes the completed
-  file and the configuration into `/etc/rabbitmq/`. The hashes never reach the host's disk.
+- Locally, the AppHost does this when it creates the container: it generates the password of the administrator
+  `loincforge-admin` (`rabbitmq-password`, used only by its health check) and one per service user
+  (`rabbitmq-core-password`, `rabbitmq-ai-password`), keeps them in its user secrets, and writes the completed file and
+  the configuration into `/etc/rabbitmq/`. The hashes never reach the host's disk. The broker listens on a random host
+  port, on the loopback interface only.
 - The data volume keeps the users, so the passwords must not change once generated.
 
 ## Reset
