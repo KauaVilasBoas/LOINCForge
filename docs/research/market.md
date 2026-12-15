@@ -174,12 +174,11 @@ These are hypotheses, not findings. Each says how it would be tested.
   - "insurers" was dropped from the list of those who need LOINC, because no source was found.
 - **The Brazilian case is the strongest public signal:** a nationwide obligation, with LOINC coverage the Ministry
   itself calls partial.
-- **Proposed follow-up issues** (the orchestrator creates them with Kauã's approval):
-  - `research`: Brazilian LIS vendors and REL readiness. Which vendors send REL today, which code systems they use,
-    and whether they map local catalogs to LOINC. Public sources were not enough, so it needs interviews or vendor
-    documentation.
-- **Criteria to add to existing issues:**
-  - #32 (LIVD import): treat LIVD codes as a prior that a person or the policy still confirms, because of the 41%
-    mismatch in the SHIELD pilot.
-  - #15 (LIVD eval set): state in the dataset card that LIVD reflects manufacturers' coding, which can differ from
-    labs' coding.
+- **Follow-up issue:** [#48](https://github.com/KauaVilasBoas/LOINCForge/issues/48), "research: Brazilian LIS vendors
+  and REL readiness". Which vendors send REL today, which code systems they use, and whether they map local catalogs
+  to LOINC. Public sources were not enough, so it needs interviews or vendor documentation.
+- **Criteria added to existing issues, as comments:**
+  - [#32](https://github.com/KauaVilasBoas/LOINCForge/issues/32#issuecomment-7719304162) (LIVD import): treat LIVD
+    codes as a prior that a person or the policy still confirms, because of the 41% mismatch in the SHIELD pilot.
+  - [#15](https://github.com/KauaVilasBoas/LOINCForge/issues/15#issuecomment-7719304829) (LIVD eval set): state in the
+    dataset card that LIVD reflects manufacturers' coding, which can differ from labs' coding.
