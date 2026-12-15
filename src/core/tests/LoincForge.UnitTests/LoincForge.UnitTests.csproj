@@ -17,5 +17,11 @@
       Link="rabbitmq\definitions.json"
       CopyToOutputDirectory="PreserveNewest"
     />
+    <!-- The dev realm, for what it promises about tenant_id. -->
+    <None
+      Include="..\..\..\..\deploy\keycloak\loincforge-realm.json"
+      Link="keycloak\loincforge-realm.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
   </ItemGroup>
 </Project>
