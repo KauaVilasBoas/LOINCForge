@@ -2,7 +2,7 @@
 // Black-box: spawns each hook with a stdin payload and checks the exit code (0 = allow, 2 = block).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -203,4 +203,44 @@ test("every hook fails open on an unusable event", () => {
 test("format-on-edit is a silent no-op when no formatter is installed", () => {
   assert.equal(run("format-on-edit.mjs", toolInput({ file_path: "src/core/LoincForge.Domain/Tenant.cs" })), 0);
   assert.equal(run("format-on-edit.mjs", toolInput({ file_path: "README.md" })), 0);
+});
+
+// A fake Prettier that overwrites the file it is given, so a test sees whether the hook ran it.
+const withFakePrettier = (root) => {
+  const bin = path.join(root, "src", "web", "node_modules", "prettier", "bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(path.join(bin, "prettier.cjs"), 'require("fs").writeFileSync(process.argv.at(-1), "formatted\\n");\n');
+  return root;
+};
+const formatIn = (file, projectDir) =>
+  run("format-on-edit.mjs", toolInput({ file_path: file }), {
+    env: { ...process.env, CLAUDE_CONFIG_DIR: configDir, CLAUDE_PROJECT_DIR: projectDir },
+  });
+
+const unformattedFile = (dir) => {
+  const file = path.join(dir, "app.ts");
+  writeFileSync(file, "const x=1\n");
+  return file;
+};
+
+test("format-on-edit uses the formatter of the project worktree that holds the file, not the main checkout", () => {
+  const mainCheckout = repoOn("main");
+  spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "x"], {
+    cwd: mainCheckout,
+  });
+  const worktree = path.join(scratch, `worktree-${path.basename(mainCheckout)}`);
+  spawnSync("git", ["worktree", "add", "-q", "-b", "feat/1-x", worktree], { cwd: mainCheckout });
+  const file = unformattedFile(withFakePrettier(worktree));
+  assert.equal(formatIn(file, mainCheckout), 0);
+  assert.equal(readFileSync(file, "utf8"), "formatted\n");
+});
+
+test("format-on-edit never runs a formatter from outside the project's repository", () => {
+  const project = withFakePrettier(repoOn("main"));
+  const foreignRepo = unformattedFile(withFakePrettier(repoOn("main")));
+  const looseFile = unformattedFile(mkdtempSync(path.join(scratch, "loose-")));
+  for (const file of [foreignRepo, looseFile]) {
+    assert.equal(formatIn(file, project), 0);
+    assert.equal(readFileSync(file, "utf8"), "const x=1\n", file);
+  }
 });

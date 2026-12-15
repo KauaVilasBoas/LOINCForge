@@ -102,3 +102,16 @@ human review queue, and accuracy measured before and after fine-tuning. Multi-te
   Never put secrets or private code in queries.
 - Hooks (`.claude/settings.json`, details in `.claude/hooks/CLAUDE.md`): secrets, risky shell commands, pushes to
   `main`, skipped git hooks and AI attribution are blocked; edited files are formatted once a formatter exists.
+
+## Agents
+
+Project subagents in `.claude/agents/`. Reviewers are read-only and have no shell: pass them the diff text or the path
+of a saved patch (`git diff base..head > file`, saved outside the worktree, for example in the session scratchpad),
+with `git diff --name-status base..head`, plus the worktree path.
+
+| Agent | Use when | Tools |
+|---|---|---|
+| `dotnet-core-engineer` | a feature or fix touches C# in `src/core/` | all |
+| `ai-engineer` | a feature or fix touches Python in `src/ai/` | all |
+| `architecture-reviewer` | before a change under `src/` is called done, and on every commit an orchestrated wave sends to review: ADR 002, the architecture rules, docs kept alive | Read, Grep, Glob |
+| `tenant-isolation-reviewer` | a change touches persistence, SQL, RLS, migrations, roles, auth, the internal token, queues, caches, file storage, search or training data | Read, Grep, Glob |

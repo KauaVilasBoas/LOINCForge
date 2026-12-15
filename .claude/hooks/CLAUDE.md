@@ -7,7 +7,7 @@ Deterministic guards wired in `.claude/settings.json`. A rule that must never be
 |---|---|---|
 | `guard-secrets.mjs` | PreToolUse `Edit\|Write\|MultiEdit` | blocks content that looks like a real credential |
 | `guard-shell.mjs` | PreToolUse `Bash\|PowerShell\|Monitor` | blocks `.env` reads, `user-secrets list`, force pushes, pushes to `main`, `--no-verify`, broad recursive deletes, `terraform apply/destroy`, and any co-author trailer, `Claude-Session` or "Generated with Claude Code" in git or GitHub content |
-| `format-on-edit.mjs` | PostToolUse `Edit\|Write\|MultiEdit` | formats the edited file once CSharpier, Ruff or Prettier is installed in the repo; never fails |
+| `format-on-edit.mjs` | PostToolUse `Edit\|Write\|MultiEdit` | formats the edited file once CSharpier, Ruff or Prettier is installed in the worktree that holds it; only files of this repository (same `git rev-parse --git-common-dir` as `CLAUDE_PROJECT_DIR`, any worktree), so another repository's formatter never runs; never fails |
 | `instructions-log.mjs` | InstructionsLoaded | appends each loaded `CLAUDE.md` to `<CLAUDE_CONFIG_DIR>/logs/instructions-loaded.jsonl`, the orchestrator's proof that a session loaded its worktree's rules |
 
 ## Rules
