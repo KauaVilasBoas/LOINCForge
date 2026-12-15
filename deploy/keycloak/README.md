@@ -30,10 +30,10 @@ realm or its users anywhere else.
 Keycloak only authenticates: the realm has no LOINCForge roles. The roles (Owner, Mapper, Viewer) live in the core,
 which finds each user by `sub`; the user ids are fixed so `sub` stays the same across imports.
 
-`tenant_id` is a user-profile attribute that only admins can view or edit: a user who tries to change it through the
-account API gets `error-user-attribute-read-only`. The demo users are imported with no realm role at all, so they
-cannot open the account console either. The core takes the tenant only from this claim of a validated token
-(ADR 003).
+`tenant_id` is a user-profile attribute that only admins can view or edit, and only as a lowercase UUID (the profile
+rejects anything else). A user who tries to change it through the account API gets `error-user-attribute-read-only`.
+The demo users are imported with no realm role at all, so they cannot open the account console either. The core takes
+the tenant only from this claim of a validated token (ADR 003).
 
 ## Clients
 
