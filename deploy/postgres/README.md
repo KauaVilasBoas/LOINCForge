@@ -27,9 +27,11 @@ and the loader job use them (ADR 003). Default privileges also reach the migrati
 (`core."__EFMigrationsHistory"`, `ai.alembic_version`); the first migration on each side revokes the runtime role's
 access to them.
 
-`LoincForge.IntegrationTests` proves it connected as the real roles: `Database/RolePrivilegeListTests.cs` holds the
-exact list of privileges each role has on the schemas, the database and what each owner creates (a table with a
-`serial` key, its sequence and a function), so an extra grant fails as surely as a missing one;
+`LoincForge.IntegrationTests` proves it connected as the real roles: `Database/RolePrivilegeListTests.cs` holds
+each role's exact attributes, its memberships (none), the settings on the database and the roles (none), the only
+roles besides PostgreSQL's own, and every privilege each role has on the database, on every schema and on what each
+owner creates (a table with a `serial` key, its sequence and a function), so an extra grant fails as surely as a
+missing one;
 `Database/BootstrapTests.cs` runs the statements each privilege allows or denies.
 
 ## Environment variables

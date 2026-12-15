@@ -3,47 +3,80 @@ using Xunit;
 namespace LoincForge.IntegrationTests.Database;
 
 /// <summary>
-/// The exact privileges each role holds after the bootstrap, on every table, sequence and function in
-/// the <c>core</c>, <c>ai</c> and <c>terminology</c> schemas, on those schemas and <c>public</c>, and on the
-/// database. An allow list: a grant the bootstrap adds by mistake shows up as an extra line, a
-/// missing one as a missing line.
+/// What each role is after the bootstrap, as allow lists: its attributes, its memberships, its settings,
+/// and every privilege it holds on the database, on every schema that is not PostgreSQL's own, and on
+/// every table, view, sequence and function in them that no extension owns. Anything the bootstrap
+/// grants by mistake shows up as an extra line, anything it forgets as a missing one.
 /// </summary>
 [Collection(BootstrapCollection.Name)]
 public sealed class RolePrivilegeListTests
 {
     private const string Database = BootstrapFixture.Database;
 
-    // Every privilege of each kind of object (PostgreSQL 18), so none can be granted unnoticed.
+    // Every privilege of each kind of object (PostgreSQL 18), so none can be granted unnoticed. Schemas
+    // and objects are read from the catalogs, so a new one shows up too; pgvector's own objects in
+    // public are left out.
     private const string PrivilegesQuery = """
-        WITH objects AS (
+        WITH schemas AS (
+            SELECT oid, nspname FROM pg_namespace
+            WHERE nspname !~ '^pg_' AND nspname <> 'information_schema'
+        ),
+        relations AS (
             SELECT c.oid, c.relkind, c.oid::regclass::text AS name
             FROM pg_class c
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname IN ('core', 'ai', 'terminology') AND c.relkind IN ('r', 'S')
+            JOIN schemas s ON s.oid = c.relnamespace
+            WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+                AND NOT EXISTS (
+                    SELECT 1 FROM pg_depend d
+                    WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e'
+                )
+        ),
+        functions AS (
+            SELECT f.oid, f.oid::regprocedure::text AS name
+            FROM pg_proc f
+            JOIN schemas s ON s.oid = f.pronamespace
+            WHERE NOT EXISTS (
+                SELECT 1 FROM pg_depend d
+                WHERE d.classid = 'pg_proc'::regclass AND d.objid = f.oid AND d.deptype = 'e'
+            )
         )
         SELECT format('%s %s %s', kind, name, privilege) FROM (
-            SELECT 'table' AS kind, o.name, p AS privilege, has_table_privilege(o.oid, p) AS granted
-            FROM objects o,
+            SELECT 'table', r.name, p, has_table_privilege(r.oid, p)
+            FROM relations r,
                 unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN']) p
-            WHERE o.relkind = 'r'
+            WHERE r.relkind <> 'S'
             UNION ALL
-            SELECT 'sequence', o.name, p, has_sequence_privilege(o.oid, p)
-            FROM objects o, unnest(ARRAY['USAGE', 'SELECT', 'UPDATE']) p
-            WHERE o.relkind = 'S'
+            SELECT 'sequence', r.name, p, has_sequence_privilege(r.oid, p)
+            FROM relations r, unnest(ARRAY['USAGE', 'SELECT', 'UPDATE']) p
+            WHERE r.relkind = 'S'
             UNION ALL
-            SELECT 'function', f.oid::regprocedure::text, 'EXECUTE', has_function_privilege(f.oid, 'EXECUTE')
-            FROM pg_proc f
-            JOIN pg_namespace n ON n.oid = f.pronamespace
-            WHERE n.nspname IN ('core', 'ai', 'terminology')
+            SELECT 'function', f.name, 'EXECUTE', has_function_privilege(f.oid, 'EXECUTE')
+            FROM functions f
             UNION ALL
-            SELECT 'schema', s, p, has_schema_privilege(s, p)
-            FROM unnest(ARRAY['core', 'ai', 'terminology', 'public']) s, unnest(ARRAY['USAGE', 'CREATE']) p
+            SELECT 'schema', s.nspname, p, has_schema_privilege(s.oid, p)
+            FROM schemas s, unnest(ARRAY['USAGE', 'CREATE']) p
             UNION ALL
             SELECT 'database', current_database(), p, has_database_privilege(current_database(), p)
             FROM unnest(ARRAY['CONNECT', 'CREATE', 'TEMPORARY']) p
-        ) privileges
+        ) privileges (kind, name, privilege, granted)
         WHERE granted
         """;
+
+    /// <summary>Every attribute of a role, as one line.</summary>
+    private const string AttributesQuery = """
+        SELECT format(
+            'super=%s inherit=%s createrole=%s createdb=%s login=%s replication=%s bypassrls=%s connlimit=%s validuntil=%s',
+            rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolcanlogin, rolreplication, rolbypassrls,
+            rolconnlimit, coalesce(rolvaliduntil::text, 'none'))
+        FROM pg_roles WHERE rolname = current_user
+        """;
+
+    /// <summary>Each bootstrap role: can log in and nothing else, no limit, no expiry.</summary>
+    private const string BootstrapRoleAttributes =
+        "super=f inherit=t createrole=f createdb=f login=t replication=f bypassrls=f connlimit=-1 validuntil=none";
+
+    private static readonly string RoleArray =
+        $"ARRAY[{string.Join(", ", BootstrapFixture.Roles.Select(role => $"'{role}'"))}]";
 
     private static readonly Dictionary<string, string[]> Expected = new()
     {
@@ -62,20 +95,78 @@ public sealed class RolePrivilegeListTests
         this.db = db;
     }
 
+    public static TheoryData<string> AllRoles => new(BootstrapFixture.Roles);
+
     [Theory]
-    [InlineData(Role.CoreOwner)]
-    [InlineData(Role.AppCore)]
-    [InlineData(Role.AiOwner)]
-    [InlineData(Role.AppAi)]
-    [InlineData(Role.TerminologyLoader)]
+    [MemberData(nameof(AllRoles))]
     public async Task A_role_holds_exactly_its_listed_privileges(string role)
     {
         var granted = await db.ListAsync(role, PrivilegesQuery);
 
-        var extra = granted.Except(Expected[role]).Order(StringComparer.Ordinal).ToList();
-        var missing = Expected[role].Except(granted).Order(StringComparer.Ordinal).ToList();
+        AssertSameLines(Expected[role], granted);
+    }
 
-        // The message names every extra and every missing privilege, untruncated.
+    [Theory]
+    [MemberData(nameof(AllRoles))]
+    public async Task A_role_has_exactly_the_listed_attributes(string role)
+    {
+        var attributes = await db.ListAsync(role, AttributesQuery);
+
+        AssertSameLines([BootstrapRoleAttributes], attributes);
+    }
+
+    // A role that belongs to another inherits or can SET ROLE to its privileges, which the lists
+    // above would not show.
+    [Fact]
+    public async Task No_bootstrap_role_belongs_to_a_role_or_has_members()
+    {
+        var memberships = await db.ListAsync(
+            Role.AppCore,
+            $"""
+            SELECT format('%s member of %s', member::regrole, roleid::regrole) FROM pg_auth_members
+            WHERE member::regrole::text = ANY({RoleArray}) OR roleid::regrole::text = ANY({RoleArray})
+            """
+        );
+
+        AssertSameLines([], memberships);
+    }
+
+    [Fact]
+    public async Task The_only_roles_besides_PostgreSQLs_own_are_the_superuser_and_the_bootstrap_roles()
+    {
+        var roles = await db.ListAsync(
+            Role.AppCore,
+            "SELECT rolname::text FROM pg_roles WHERE rolname !~ '^pg_'"
+        );
+
+        AssertSameLines(["postgres", .. BootstrapFixture.Roles], roles);
+    }
+
+    // A setting on the database or a role (ALTER DATABASE/ROLE ... SET) applies to every session,
+    // so one on app.tenant_id would give a connection a tenant before any transaction sets it.
+    [Fact]
+    public async Task Neither_the_database_nor_a_bootstrap_role_has_settings()
+    {
+        var settings = await db.ListAsync(
+            Role.AppCore,
+            $"""
+            SELECT format('%s %s %s', coalesce(r.rolname, '*'), coalesce(d.datname, '*'), s.setconfig)
+            FROM pg_db_role_setting s
+            LEFT JOIN pg_roles r ON r.oid = s.setrole
+            LEFT JOIN pg_database d ON d.oid = s.setdatabase
+            WHERE d.datname = current_database() OR r.rolname = ANY({RoleArray})
+            """
+        );
+
+        AssertSameLines([], settings);
+    }
+
+    /// <summary>The message names every extra and every missing line, untruncated.</summary>
+    private static void AssertSameLines(IEnumerable<string> expected, IEnumerable<string> actual)
+    {
+        var extra = actual.Except(expected).Order(StringComparer.Ordinal).ToList();
+        var missing = expected.Except(actual).Order(StringComparer.Ordinal).ToList();
+
         Assert.True(
             extra.Count == 0 && missing.Count == 0,
             $"Extra: [{string.Join(", ", extra)}]{Environment.NewLine}Missing: [{string.Join(", ", missing)}]"

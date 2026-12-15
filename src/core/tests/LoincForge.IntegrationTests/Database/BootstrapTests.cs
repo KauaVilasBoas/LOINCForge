@@ -20,25 +20,9 @@ public sealed class BootstrapTests
     }
 
     [Theory]
-    [InlineData(Role.CoreOwner)]
-    [InlineData(Role.AppCore)]
-    [InlineData(Role.AiOwner)]
-    [InlineData(Role.AppAi)]
-    [InlineData(Role.TerminologyLoader)]
-    public async Task No_role_is_a_superuser_bypasses_RLS_or_creates_roles_or_databases(string role)
-    {
-        var privileged = await db.ScalarAsync<bool>(
-            role,
-            "SELECT rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb FROM pg_roles WHERE rolname = current_user"
-        );
-
-        Assert.False(privileged);
-    }
-
-    [Theory]
     [InlineData(Role.AppCore)]
     [InlineData(Role.AppAi)]
-    public async Task A_runtime_role_owns_nothing_and_belongs_to_no_role(string role)
+    public async Task A_runtime_role_owns_nothing(string role)
     {
         var owned = await db.ScalarAsync<long>(
             role,
@@ -46,7 +30,6 @@ public sealed class BootstrapTests
             SELECT (SELECT count(*) FROM pg_namespace WHERE nspowner = current_user::regrole)
                  + (SELECT count(*) FROM pg_class WHERE relowner = current_user::regrole)
                  + (SELECT count(*) FROM pg_proc WHERE proowner = current_user::regrole)
-                 + (SELECT count(*) FROM pg_auth_members WHERE member = current_user::regrole)
             """
         );
 
