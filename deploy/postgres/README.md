@@ -46,9 +46,10 @@ The container needs all of these; the script stops if any password is empty.
 | `APP_CORE_PASSWORD`, `APP_AI_PASSWORD` | runtime role passwords |
 
 Passwords are read inside psql with `\getenv`, so they never appear in a file or on a command line, and the script
-sets `log_min_error_statement = panic`, `log_statement = 'none'` and `log_min_duration_statement = -1` for its
-session, so no `CREATE ROLE` text, password included, reaches the server log, failed or not, whatever the server's
-own logging settings. The tests generate random values per run.
+sets `log_min_error_statement = panic`, `log_statement = 'none'`, `log_min_duration_statement = -1`,
+`log_min_duration_sample = -1` and `log_transaction_sample_rate = 0` for its session, so no `CREATE ROLE` text,
+password included, reaches the server log, failed or not, whatever the server's own logging settings. The tests
+generate random values per run.
 
 The AppHost hands the passwords to the container as environment variables, so they stay in the container's
 configuration while it exists: `docker inspect` shows them, and the Aspire dashboard shows them masked. That is

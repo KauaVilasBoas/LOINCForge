@@ -68,9 +68,18 @@ public sealed class BootstrapFixture : IAsyncLifetime
                     DirectoryPath.Of(Path.Combine(AppContext.BaseDirectory, "postgres-init")),
                     DirectoryPath.Of("/docker-entrypoint-initdb.d/")
                 )
-                // A server that logs every statement, as an operator may set one: the bootstrap
-                // must keep its passwords out of the log anyway.
-                .WithCommand("-c", "log_statement=all", "-c", "log_min_duration_statement=0")
+                // A server that logs every statement, by type, by duration and by sampling, as an
+                // operator may set one: the bootstrap must keep its passwords out of the log anyway.
+                .WithCommand(
+                    "-c",
+                    "log_statement=all",
+                    "-c",
+                    "log_min_duration_statement=0",
+                    "-c",
+                    "log_min_duration_sample=0",
+                    "-c",
+                    "log_transaction_sample_rate=1"
+                )
                 .Build();
             await container.StartAsync(TestContext.Current.CancellationToken);
         }
