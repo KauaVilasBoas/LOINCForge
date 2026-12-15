@@ -46,8 +46,9 @@ The container needs all of these; the script stops if any password is empty.
 | `APP_CORE_PASSWORD`, `APP_AI_PASSWORD` | runtime role passwords |
 
 Passwords are read inside psql with `\getenv`, so they never appear in a file or on a command line, and the script
-sets `log_min_error_statement = panic`, so a failed `CREATE ROLE` does not write its text, password included, to the
-server log. The tests generate random values per run.
+sets `log_min_error_statement = panic`, `log_statement = 'none'` and `log_min_duration_statement = -1` for its
+session, so no `CREATE ROLE` text, password included, reaches the server log, failed or not, whatever the server's
+own logging settings. The tests generate random values per run.
 
 ## Local data and reset
 
