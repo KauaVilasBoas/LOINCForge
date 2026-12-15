@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/src/core/tests/">
     <Project Path="src/core/tests/LoincForge.ArchitectureTests/LoincForge.ArchitectureTests.csproj" />
+    <Project Path="src/core/tests/LoincForge.IntegrationTests/LoincForge.IntegrationTests.csproj" />
     <Project Path="src/core/tests/LoincForge.UnitTests/LoincForge.UnitTests.csproj" />
   </Folder>
 </Solution>

@@ -1,10 +1,12 @@
 name: CI core
 
-# The .NET core (src/core). Runs only when the core or the shared .NET build files change.
+# The .NET core (src/core). Runs only when the core, the shared .NET build files or the deploy files its tests
+# load change. The integration tests need Docker, which the ubuntu runner has.
 on:
   pull_request:
     paths:
       - "src/core/**"
+      - "deploy/postgres/**"
       - "LoincForge.slnx"
       - "global.json"
       - "Directory.Build.props"
@@ -16,6 +18,7 @@ on:
     branches: [main]
     paths:
       - "src/core/**"
+      - "deploy/postgres/**"
       - "LoincForge.slnx"
       - "global.json"
       - "Directory.Build.props"
