@@ -143,23 +143,38 @@ public sealed class RolePrivilegeListTests
         AssertSameLines(["postgres", .. DatabaseBootstrap.Roles], roles);
     }
 
-    // A setting on the database or a role (ALTER DATABASE/ROLE ... SET) applies to every session,
-    // so one on app.tenant_id would give a connection a tenant before any transaction sets it.
+    // A setting on a database or a role (ALTER DATABASE/ROLE ... SET, ALTER ROLE ALL included)
+    // applies to every session, so one on app.tenant_id would give a connection a tenant before any
+    // transaction sets it. None is expected anywhere.
     [Fact]
-    public async Task Neither_the_database_nor_a_bootstrap_role_has_settings()
+    public async Task No_database_or_role_has_settings()
     {
         var settings = await db.ListAsync(
             DatabaseRole.AppCore,
-            $"""
+            """
             SELECT format('%s %s %s', coalesce(r.rolname, '*'), coalesce(d.datname, '*'), s.setconfig)
             FROM pg_db_role_setting s
             LEFT JOIN pg_roles r ON r.oid = s.setrole
             LEFT JOIN pg_database d ON d.oid = s.setdatabase
-            WHERE d.datname = current_database() OR r.rolname = ANY({RoleArray})
             """
         );
 
         AssertSameLines([], settings);
+    }
+
+    // Whatever sets it (a role or database setting, ALTER SYSTEM, a server option), a new runtime
+    // connection must start with no tenant: ADR 003 sets it per transaction from the token.
+    [Theory]
+    [InlineData(DatabaseRole.AppCore)]
+    [InlineData(DatabaseRole.AppAi)]
+    public async Task A_new_runtime_connection_has_no_tenant(string role)
+    {
+        var tenant = await db.ListAsync(
+            role,
+            "SELECT coalesce(current_setting('app.tenant_id', true), '')"
+        );
+
+        AssertSameLines([""], tenant);
     }
 
     /// <summary>The message names every extra and every missing line, untruncated.</summary>
