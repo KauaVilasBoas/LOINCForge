@@ -161,6 +161,19 @@ public sealed class BootstrapTests
         Assert.Contains(variable, result.Stderr);
     }
 
+    [Fact]
+    public async Task A_failed_bootstrap_statement_keeps_the_passwords_out_of_the_server_log()
+    {
+        // A second run fails on its first CREATE ROLE, because the roles already exist.
+        var rerun = await db.ExecAsync(["sh", BootstrapFixture.InitScript]);
+        var log = await db.ServerLogAsync();
+
+        Assert.NotEqual(0, rerun.ExitCode);
+        Assert.Contains("already exists", log);
+        // Not Assert.DoesNotContain: its failure message would print the passwords.
+        Assert.False(db.Passwords.Any(log.Contains), "A role password is in the server log.");
+    }
+
     private async Task DeniedAsync(string role, string sql)
     {
         var error = await Assert.ThrowsAsync<PostgresException>(() => db.ExecuteAsync(role, sql));

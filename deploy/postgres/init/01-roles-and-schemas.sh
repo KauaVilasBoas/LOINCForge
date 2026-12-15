@@ -13,6 +13,8 @@ set -e
 
 # \getenv reads the passwords inside psql: they never appear on a command line or in this file.
 psql -v ON_ERROR_STOP=1 --no-psqlrc --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+-- A failed statement is logged with its text, and a CREATE ROLE's text holds the password: log none.
+SET log_min_error_statement = panic;
 \getenv core_owner_password CORE_OWNER_PASSWORD
 \getenv app_core_password APP_CORE_PASSWORD
 \getenv ai_owner_password AI_OWNER_PASSWORD

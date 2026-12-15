@@ -43,8 +43,9 @@ The container needs all of these; the script stops if any password is empty.
 | `CORE_OWNER_PASSWORD`, `AI_OWNER_PASSWORD`, `TERMINOLOGY_LOADER_PASSWORD` | owner role passwords |
 | `APP_CORE_PASSWORD`, `APP_AI_PASSWORD` | runtime role passwords |
 
-Passwords are read inside psql with `\getenv`, so they never appear in a file or on a command line. The tests
-generate random values per run.
+Passwords are read inside psql with `\getenv`, so they never appear in a file or on a command line, and the script
+sets `log_min_error_statement = panic`, so a failed `CREATE ROLE` does not write its text, password included, to the
+server log. The tests generate random values per run.
 
 ## Local data and reset
 

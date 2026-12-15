@@ -101,6 +101,18 @@ public sealed class BootstrapFixture : IAsyncLifetime
             Password = passwords[role],
         }.ConnectionString;
 
+    /// <summary>Every role password of this run.</summary>
+    public IReadOnlyCollection<string> Passwords => passwords.Values;
+
+    /// <summary>What the server wrote to the container's output so far.</summary>
+    public async Task<string> ServerLogAsync()
+    {
+        var (stdout, stderr) = await container!.GetLogsAsync(
+            ct: TestContext.Current.CancellationToken
+        );
+        return stdout + stderr;
+    }
+
     /// <summary>Runs a command inside the container, as the image's default user.</summary>
     public Task<ExecResult> ExecAsync(IList<string> command) =>
         container!.ExecAsync(command, TestContext.Current.CancellationToken);
