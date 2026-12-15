@@ -29,7 +29,7 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="NetArchTest.eNhancedEdition" Version="1.4.5" />
     <!-- The 10.0 line: the EF Core provider for net10.0 (Npgsql.EntityFrameworkCore.PostgreSQL 10) needs it. -->
-    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
