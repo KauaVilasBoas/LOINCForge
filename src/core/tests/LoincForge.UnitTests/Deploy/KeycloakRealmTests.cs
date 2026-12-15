@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace LoincForge.UnitTests.Deploy;
@@ -22,13 +21,14 @@ public sealed class KeycloakRealmTests
         .AsObject();
 
     [Fact]
-    public void Only_an_admin_sets_tenant_id_and_only_as_a_lowercase_UUID()
+    public void Only_an_admin_sets_tenant_id_and_only_as_one_lowercase_UUID()
     {
         var tenantId = TenantIdAttribute();
 
         Assert.Equal(LowercaseUuid, (string?)tenantId["validations"]!["pattern"]!["pattern"]);
         Assert.Equal(["admin"], Strings(tenantId["permissions"]!["view"]!));
         Assert.Equal(["admin"], Strings(tenantId["permissions"]!["edit"]!));
+        Assert.False((bool)tenantId["multivalued"]!);
     }
 
     [Fact]
