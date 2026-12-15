@@ -11,7 +11,10 @@
   </ItemGroup>
   <ItemGroup>
     <!-- How the AppHost completes the broker definitions, tested against the real file. -->
-    <Compile Include="..\..\LoincForge.AppHost\BrokerDefinitions.cs" Link="AppHost\BrokerDefinitions.cs" />
+    <Compile
+      Include="..\..\LoincForge.AppHost\BrokerDefinitions.cs"
+      Link="AppHost\BrokerDefinitions.cs"
+    />
     <None
       Include="..\..\..\..\deploy\rabbitmq\definitions.json"
       Link="rabbitmq\definitions.json"
