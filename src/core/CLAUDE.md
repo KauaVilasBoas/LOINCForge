@@ -79,7 +79,8 @@ From the repo root (CI: `.github/workflows/ci-core.yml`):
 - `dotnet test --project src/core/tests/LoincForge.ArchitectureTests`: the layer rules only
 - `dotnet test --project src/core/tests/LoincForge.IntegrationTests`: Testcontainers PostgreSQL with the real
   `deploy/postgres/init/`, connected as the real roles. Needs Docker: without it the tests fail. Only
-  `LOINCFORGE_SKIP_DOCKER_TESTS=1` skips them, and a run with skipped integration tests is not done. A change to
+  `LOINCFORGE_SKIP_DOCKER_TESTS=1` skips them, and a run with skipped integration tests is not done. With Docker
+  running the variable changes nothing; with `CI` set as well, the tests fail and say so. A change to
   `deploy/postgres/` runs `ci-core.yml` too.
 - `dotnet run --project src/core/LoincForge.AppHost`: the local environment, with Docker running. Aspire 17 takes the
   DCP and the dashboard from the Aspire CLI bundle: the first build fetches `Aspire.Cli` (the version paired with

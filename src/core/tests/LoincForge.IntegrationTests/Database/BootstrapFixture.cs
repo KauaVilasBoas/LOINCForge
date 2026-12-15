@@ -13,7 +13,7 @@ namespace LoincForge.IntegrationTests.Database;
 /// table and one function, the way a migration or the LOINC loader will, so the tests can check
 /// what the runtime roles may do with them. Tests connect as the real roles, never as the
 /// superuser. Without Docker the tests fail; <see cref="SkipVariable"/> set to 1 skips them
-/// instead, and a skipped run does not count as done.
+/// instead, and a skipped run does not count as done. CI refuses that variable.
 /// </summary>
 public sealed class BootstrapFixture : IAsyncLifetime
 {
@@ -55,8 +55,17 @@ public sealed class BootstrapFixture : IAsyncLifetime
     private PostgreSqlContainer? container;
     private string? skipReason;
 
+    private static bool SkipRequested => Environment.GetEnvironmentVariable(SkipVariable) == "1";
+
     public async ValueTask InitializeAsync()
     {
+        if (SkipRequested && Environment.GetEnvironmentVariable("CI") is not null)
+        {
+            throw new InvalidOperationException(
+                $"{SkipVariable}=1 is set in CI, where the database tests must run: unset it."
+            );
+        }
+
         try
         {
             container = new PostgreSqlBuilder(Image)
@@ -76,8 +85,7 @@ public sealed class BootstrapFixture : IAsyncLifetime
                 .Build();
             await container.StartAsync(TestContext.Current.CancellationToken);
         }
-        catch (DockerUnavailableException error)
-            when (Environment.GetEnvironmentVariable(SkipVariable) == "1")
+        catch (DockerUnavailableException error) when (SkipRequested)
         {
             skipReason = $"Docker is not available and {SkipVariable}=1: {error.Message}";
             return;
