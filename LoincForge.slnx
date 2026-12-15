@@ -6,6 +6,7 @@
     <Project Path="src/core/LoincForge.BuildingBlocks/LoincForge.BuildingBlocks.csproj" />
     <Project Path="src/core/LoincForge.Domain/LoincForge.Domain.csproj" />
     <Project Path="src/core/LoincForge.Infrastructure/LoincForge.Infrastructure.csproj" />
+    <Project Path="src/core/LoincForge.ServiceDefaults/LoincForge.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/src/core/tests/">
     <Project Path="src/core/tests/LoincForge.ArchitectureTests/LoincForge.ArchitectureTests.csproj" />
