@@ -18,12 +18,21 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The NuGet updater ignores `include: scope` and builds the title from the prefix alone, so the scope goes in the
+    # prefix (dependabot-core at 1cba13eb9dd7,
+    # nuget/helpers/lib/NuGetUpdater/NuGetUpdater.Core/Run/PullRequestTextGenerator.cs).
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: chore(deps)
     groups:
       nuget:
         patterns: ["*"]
+    # Packages that ship with the .NET runtime stay on its major: the 10.0 line in Directory.Packages.props. A runtime
+    # upgrade is its own issue. A runtime-aligned family added there (Microsoft.AspNetCore.*,
+    # Microsoft.EntityFrameworkCore*, and Npgsql.EntityFrameworkCore.PostgreSQL, which follows the EF Core major) gets
+    # its pattern here.
+    ignore:
+      - dependency-name: Microsoft.Extensions.*
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: uv
     directory: /src/ai

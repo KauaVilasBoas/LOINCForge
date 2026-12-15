@@ -22,10 +22,15 @@
   to `main`. The check accepts Kauã and only the two bots of ADR 007, matched by name and email.
 - `release-please.yml` keeps the release pull request open on every push to `main` (config in
   `release-please-config.json`, current version in `.release-please-manifest.json`). Merge it with a merge commit to
-  tag the version and publish the release; never edit `version.txt` or `CHANGELOG.md` by hand. It runs no CI (opened
+  tag the version and publish the release; never edit `CHANGELOG.md` or the manifest by hand. It runs no CI (opened
   with `GITHUB_TOKEN`).
 - `dependabot.yml`: weekly grouped version updates for GitHub Actions, NuGet and uv. A front's skeleton issue adds its
-  ecosystem there (npm for `src/web`).
+  ecosystem there (npm for `src/web`). The NuGet updater ignores `include: scope`, so the nuget block writes the scope
+  in its prefix (`chore(deps)`); it always capitalizes "Bump", and its pull requests are merged with that title.
+  `Microsoft.Extensions.*` gets no major updates (the nuget `ignore` list): it follows the .NET runtime, and a runtime
+  upgrade is its own issue. A runtime-aligned family that enters `Directory.Packages.props` adds its pattern to that
+  list (`Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore*`, and `Npgsql.EntityFrameworkCore.PostgreSQL`, which
+  follows the EF Core major).
 - Each front owns its workflow file (`ci-core.yml`, `ci-ai.yml`, `ci-web.yml`), added by its skeleton issue.
 - Pin every action by full commit SHA with the version in a comment; `permissions: contents: read` unless a job needs
   more; `persist-credentials: false` on checkout.

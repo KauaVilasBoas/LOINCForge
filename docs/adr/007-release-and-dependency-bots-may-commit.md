@@ -3,6 +3,11 @@
 - Status: Accepted
 - Date: 2026-12-14
 - Issue: #12
+- Corrected: 2026-12-15, #58. The text said release-please also updates `version.txt`. The `simple` type bumps that
+  file only if it already exists (`createIfMissing: false` in `src/strategies/simple.ts` of `googleapis/release-please`
+  v17.12.0, the version the action v5.0.2 runs). The repository keeps none, because the manifest holds the version and
+  nothing reads a `version.txt`, so the release pull request changes only `CHANGELOG.md` and
+  `.release-please-manifest.json`. The decision is unchanged.
 
 ## Context
 
@@ -17,9 +22,9 @@ bots.
 
 - release-please (`googleapis/release-please-action`, with `GITHUB_TOKEN`) runs on every push to `main` and keeps one
   release pull request open. One package, the whole repository (`.`), release type `simple`: it updates
-  `version.txt`, `CHANGELOG.md` and `.release-please-manifest.json`. The first release is 0.1.0; before 1.0.0 a
-  breaking change bumps the minor version. Kauã merges the release pull request with a merge commit, and the bot then
-  tags it and publishes the GitHub release.
+  `CHANGELOG.md` and `.release-please-manifest.json`, which holds the version. The first release is 0.1.0; before
+  1.0.0 a breaking change bumps the minor version. Kauã merges the release pull request with a merge commit, and the
+  bot then tags it and publishes the GitHub release.
 - Dependabot opens weekly version updates, one grouped pull request per ecosystem (GitHub Actions, NuGet, uv), with
   Conventional Commit titles. Dependabot alerts and security updates are on.
 - `check-attribution.sh` accepts exactly two bot identities, by name and email:
@@ -36,8 +41,8 @@ bots.
 - `github-actions[bot]` and `dependabot[bot]` appear in the commit history, among the contributors and as the author
   of releases and tags.
 - A pull request created with `GITHUB_TOKEN` does not trigger workflows (GitHub prevents recursive runs), so the
-  release pull request runs no CI. It changes only the version files and the changelog. The `attribution` job checks
-  its commit on the push to `main` after the merge.
+  release pull request runs no CI. It changes only `CHANGELOG.md` and `.release-please-manifest.json`. The
+  `attribution` job checks its commit on the push to `main` after the merge.
 - Dependabot pull requests run CI with a read-only token and no secrets.
 - The repository must allow GitHub Actions to create pull requests, and Dependabot alerts and security updates must be
   on. The default workflow token stays read-only; the release workflow asks for write access in its own job.
