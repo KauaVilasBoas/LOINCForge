@@ -17,6 +17,7 @@ One file per significant decision: `NNN-kebab-case-title.md`, numbered in order,
 - Status: Proposed | Accepted | Superseded by NNN
 - Date: YYYY-MM-DD
 - Issue: #n (when one drove it)
+- Corrected: YYYY-MM-DD, #n. What was wrong. The decision is unchanged. (optional, one line per correction)
 
 ## Context
 What forces the decision: the problem, constraints, facts with sources.
@@ -33,5 +34,7 @@ Each option with the reason it lost.
 
 ## Rules
 
+- A factual error is fixed in the ADR's own text, with a header line
+  `- Corrected: YYYY-MM-DD, #n. <what was wrong>. The decision is unchanged.` A decision that changes needs a new ADR.
 - Short: a reader gets the decision in two minutes. Detail lives in code, `CLAUDE.md` files or research docs.
 - When an ADR is added or superseded, update the decisions table in `README.md` in the same PR.
