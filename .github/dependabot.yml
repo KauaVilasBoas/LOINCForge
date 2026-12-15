@@ -18,9 +18,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The NuGet updater ignores `include: scope` and builds the title from the prefix alone, so the scope goes in the
+    # prefix (dependabot-core, nuget/helpers/lib/NuGetUpdater/NuGetUpdater.Core/Run/PullRequestTextGenerator.cs).
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: chore(deps)
     groups:
       nuget:
         patterns: ["*"]
