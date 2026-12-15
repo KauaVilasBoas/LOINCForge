@@ -89,6 +89,9 @@ From the repo root (CI: `.github/workflows/ci-core.yml`):
   password is generated on the first run into the AppHost user secrets; never read or print them. Reset:
   `deploy/postgres/README.md`, `deploy/rabbitmq/README.md`.
 - AppHost resources: `AddDotnetProject` with the project path (Aspire 17 made `AddProject<T>` obsolete); a new
-  password is a generated parameter (`AddGeneratedSecret`), never a value in a file.
+  password is a generated parameter (`AddGeneratedSecret`), never a value in a file. The Api gets only the `app_core`
+  connection string and the `loincforge-core` broker credentials, built from their parameters; never
+  `WithReference(postgres)` or `WithReference(rabbitmq)`, which would hand it the superuser and the broker
+  administrator.
 - `dotnet tool restore`, then `dotnet csharpier check .` (or `format .`)
 - Packages: versions only in `Directory.Packages.props`; a project's `PackageReference` has no `Version`.
