@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/KauaVilasBoas/LOINCForge/compare/v0.1.0...v0.2.0) (2026-12-15)
+
+
+### Features
+
+* **core:** add ServiceDefaults with OpenTelemetry and health checks to the Api ([f306b83](https://github.com/KauaVilasBoas/LOINCForge/commit/f306b8324263bff7419e55502d659a650f89c59f))
+* **infra:** add the Aspire AppHost with PostgreSQL, RabbitMQ and Keycloak ([e913d97](https://github.com/KauaVilasBoas/LOINCForge/commit/e913d97e94321514de2890f75dc26b2c9b6dcd15))
+
+
+### Bug Fixes
+
+* **infra:** keep sampled statements out of the log too ([b0797a8](https://github.com/KauaVilasBoas/LOINCForge/commit/b0797a814a40f127025456210c55f7fc1fb03bb6))
+* **infra:** log no bootstrap statement whatever the server logs ([f8ad808](https://github.com/KauaVilasBoas/LOINCForge/commit/f8ad808b23a461714099e162d6121776fb838642))
+
 ## 0.1.0 (2026-12-15)
 
 
