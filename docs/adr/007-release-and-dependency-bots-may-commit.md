@@ -5,7 +5,7 @@
 - Issue: #12
 - Corrected: 2026-12-15, #58. The text said release-please also updates `version.txt`. The `simple` type bumps that
   file only if it already exists (`createIfMissing: false` in `src/strategies/simple.ts` of `googleapis/release-please`
-  v17.6.0, the version the action v5.0.0 runs). The repository keeps none, because the manifest holds the version and
+  v17.12.0, the version the action v5.0.2 runs). The repository keeps none, because the manifest holds the version and
   nothing reads a `version.txt`, so the release pull request changes only `CHANGELOG.md` and
   `.release-please-manifest.json`. The decision is unchanged.
 
