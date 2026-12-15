@@ -20,6 +20,9 @@ public static class Extensions
     private const string AlivenessEndpointPath = "/alive";
     private const string LiveTag = "live";
 
+    /// <summary>Set by the AppHost to its dashboard's collector; without it nothing is exported.</summary>
+    private const string OtlpEndpointSetting = "OTEL_EXPORTER_OTLP_ENDPOINT";
+
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -34,7 +37,7 @@ public static class Extensions
         return builder;
     }
 
-    public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder)
+    private static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
         builder.Logging.AddOpenTelemetry(logging =>
@@ -53,8 +56,8 @@ public static class Extensions
             )
             .WithTracing(tracing =>
                 tracing
-                    .AddSource(builder.Environment.ApplicationName)
-                    // Every LoincForge.* source, so a new one keeps its spans without a change here.
+                    // Every LoincForge.* source, the application's own included (LoincForge.Api), so a
+                    // new one keeps its spans without a change here.
                     .AddSource("LoincForge.*")
                     .AddAspNetCoreInstrumentation(aspNetCore =>
                         // Health probes run every few seconds; their spans would drown the real ones.
@@ -65,8 +68,7 @@ public static class Extensions
                     .AddHttpClientInstrumentation()
             );
 
-        // The AppHost sets the endpoint to its dashboard; without it nothing is exported.
-        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+        if (!string.IsNullOrWhiteSpace(builder.Configuration[OtlpEndpointSetting]))
         {
             builder.Services.AddOpenTelemetry().UseOtlpExporter();
         }
@@ -74,7 +76,7 @@ public static class Extensions
         return builder;
     }
 
-    public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder)
+    private static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
         builder
