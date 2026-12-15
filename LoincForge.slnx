@@ -2,6 +2,7 @@
   <Folder Name="/src/" />
   <Folder Name="/src/core/">
     <Project Path="src/core/LoincForge.Api/LoincForge.Api.csproj" />
+    <Project Path="src/core/LoincForge.AppHost/LoincForge.AppHost.csproj" />
     <Project Path="src/core/LoincForge.Application/LoincForge.Application.csproj" />
     <Project Path="src/core/LoincForge.BuildingBlocks/LoincForge.BuildingBlocks.csproj" />
     <Project Path="src/core/LoincForge.Domain/LoincForge.Domain.csproj" />

@@ -7,6 +7,7 @@ on:
     paths:
       - "src/core/**"
       - "deploy/postgres/**"
+      - "deploy/rabbitmq/**"
       - "LoincForge.slnx"
       - "global.json"
       - "Directory.Build.props"
@@ -19,6 +20,7 @@ on:
     paths:
       - "src/core/**"
       - "deploy/postgres/**"
+      - "deploy/rabbitmq/**"
       - "LoincForge.slnx"
       - "global.json"
       - "Directory.Build.props"
