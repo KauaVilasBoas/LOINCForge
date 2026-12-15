@@ -81,13 +81,16 @@ From the repo root (CI: `.github/workflows/ci-core.yml`):
   `deploy/postgres/init/`, connected as the real roles. Needs Docker: without it the tests fail. Only
   `LOINCFORGE_SKIP_DOCKER_TESTS=1` skips them, and a run with skipped integration tests is not done. With Docker
   running the variable changes nothing; with `CI` set as well, the tests fail and say so. A change to
-  `deploy/postgres/` runs `ci-core.yml` too.
+  `deploy/postgres/`, `deploy/rabbitmq/` or `deploy/keycloak/` runs `ci-core.yml` too: the tests load those files.
 - `dotnet run --project src/core/LoincForge.AppHost`: the local environment, with Docker running. Aspire 17 takes the
   DCP and the dashboard from the Aspire CLI bundle: the first build fetches `Aspire.Cli` (the version paired with
   `Aspire.Hosting.AppHost`) through `dnx` (`AspireCliInvocationMode=DnxPinned`), so nothing is installed by hand. The
   default `https` profile trusts the dev certificate on the first run; `--launch-profile http` skips it. Every
   password is generated on the first run into the AppHost user secrets; never read or print them. Reset:
   `deploy/postgres/README.md`, `deploy/rabbitmq/README.md`.
+- `aspire run` (the Aspire CLI on PATH) starts the same AppHost: from the repo root it finds the one AppHost project
+  by searching the folders below; from `src/core/LoincForge.AppHost` or below it reads `aspire.config.json`
+  (`appHost.path`), which the CLI wrote on the first run.
 - AppHost resources: `AddDotnetProject` with the project path (Aspire 17 made `AddProject<T>` obsolete); a new
   password is a generated parameter (`AddGeneratedSecret`), never a value in a file. The Api gets only the `app_core`
   connection string and the `loincforge-core` broker credentials, built from their parameters; never
