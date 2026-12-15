@@ -76,7 +76,7 @@ def draw() -> None:
             loader = Python("LOINC loader job")
 
         with Cluster("Data", graph_attr=CLUSTER):
-            database = PostgreSQL("PostgreSQL 17 + pgvector\ncore · ai · terminology")
+            database = PostgreSQL("PostgreSQL 18 + pgvector\ncore · ai · terminology")
             queue = RabbitMQ("RabbitMQ\nmapping jobs")
             files = Storage("File storage\nuploaded catalogs")
 
