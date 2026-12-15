@@ -27,7 +27,10 @@
 - `dependabot.yml`: weekly grouped version updates for GitHub Actions, NuGet and uv. A front's skeleton issue adds its
   ecosystem there (npm for `src/web`). The NuGet updater ignores `include: scope`, so the nuget block writes the scope
   in its prefix (`chore(deps)`); it always capitalizes "Bump", and its pull requests are merged with that title.
-  Runtime-aligned `Microsoft.*` packages get no major updates (the `ignore` list); a runtime upgrade is its own issue.
+  `Microsoft.Extensions.*` gets no major updates (the nuget `ignore` list): it follows the .NET runtime, and a runtime
+  upgrade is its own issue. A runtime-aligned family that enters `Directory.Packages.props` adds its pattern to that
+  list (`Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore*`, and `Npgsql.EntityFrameworkCore.PostgreSQL`, which
+  follows the EF Core major).
 - Each front owns its workflow file (`ci-core.yml`, `ci-ai.yml`, `ci-web.yml`), added by its skeleton issue.
 - Pin every action by full commit SHA with the version in a comment; `permissions: contents: read` unless a job needs
   more; `persist-credentials: false` on checkout.
