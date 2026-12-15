@@ -4,8 +4,8 @@ Business logic and the only public entry point: tenants, catalogs, mapping, revi
 `area: core`.
 
 Status: skeleton. BuildingBlocks (dispatcher, `Result`), empty Domain, Application, Infrastructure and Api projects,
-unit and architecture tests. Migrations, AppHost, ServiceDefaults and integration tests come with the local
-environment issue.
+unit, architecture and integration tests; the integration tests prove the database bootstrap in `deploy/postgres`.
+Migrations come with the tenancy issue (#10).
 
 ## Target layout
 
@@ -76,5 +76,8 @@ From the repo root (CI: `.github/workflows/ci-core.yml`):
 
 - `dotnet build` · `dotnet test` (xUnit v3 on Microsoft.Testing.Platform, set in `global.json`)
 - `dotnet test --project src/core/tests/LoincForge.ArchitectureTests`: the layer rules only
+- `dotnet test --project src/core/tests/LoincForge.IntegrationTests`: Testcontainers PostgreSQL with the real
+  `deploy/postgres/init/`, connected as the real roles. Needs Docker: without it the tests are skipped locally and
+  fail in CI (`CI` set). A change to `deploy/postgres/` runs `ci-core.yml` too.
 - `dotnet tool restore`, then `dotnet csharpier check .` (or `format .`)
 - Packages: versions only in `Directory.Packages.props`; a project's `PackageReference` has no `Version`.
